@@ -1,0 +1,81 @@
+{
+  "portalVerifiedAt": "2026-11-26T05:08:59.7975426Z",
+  "sourceFingerprint": "501a086f4f13872ed80a796e5a89c076e29feb079a54a4ea2ee1c6afd4c5a960",
+  "build": "1.13",
+  "release": "v13-R6",
+  "files": [
+    {
+      "path": "Cipta Shortcut Desktop.bat",
+      "sha256": "6bfdfa03407b18221939e7f6bbfceeeaf59b240ce82203b5318264d099552ebd"
+    },
+    {
+      "path": "RxOTG-Bridge-Automated.ps1",
+      "sha256": "db77f02599f617cd756ac2b7959e125fc49285e28e9bdba251e2c047784531d9"
+    },
+    {
+      "path": "RxOTG-Clinic.json",
+      "sha256": "76c15bafaad6b47676918e5b1ce643671056fa41e5ed574d79b22086b5ae2d6b"
+    },
+    {
+      "path": "RxOTG-Controller.ps1",
+      "sha256": "df34c64314d07d038a3fbb79be1795b0e9a09849aef601ed57cbcad49523e350"
+    },
+    {
+      "path": "RxOTG-Logo.ico",
+      "sha256": "cc8699587d64809d6b15fdf703fefa29035914fdc2067f4e7ebfc413999218a5"
+    },
+    {
+      "path": "RxOTG-Shortcut.ps1",
+      "sha256": "f02ec07a85d703c22a1466c71e76975014f28cc4301054514d357d4cf0b6103e"
+    },
+    {
+      "path": "RxOTG-Uploader.ps1",
+      "sha256": "827671bd9719b451166b6149af2a311ffcc1c4bbacfdd3543478615d98badf2b"
+    },
+    {
+      "path": "Start-RxOTG-Controller.bat",
+      "sha256": "53bc8c2749745f9c1ec1ebb907f22aa270ee8e208c69540182fba60c6b7770dd"
+    },
+    {
+      "path": "Kod QR/Poster-02-Portrait-A4.pdf",
+      "sha256": "1cdecf43be8d71964c292b83f28872b7f27db03871b85cb05e12da46e146953f"
+    },
+    {
+      "path": "Kod QR/Poster-02-Portrait-A4.png",
+      "sha256": "a7f138871791387a3faa66ede0d10e385d42b81a2994095844428cce34612d43"
+    },
+    {
+      "path": "Kod QR/Poster-03-Landscape-A4.pdf",
+      "sha256": "1cdecf43be8d71964c292b83f28872b7f27db03871b85cb05e12da46e146953f"
+    },
+    {
+      "path": "Kod QR/Poster-03-Landscape-A4.png",
+      "sha256": "6265d2c9fb42e7f443fc4cdb227bdd195ffde23623b03e978e5602f5fc5f0027"
+    },
+    {
+      "path": "Kod QR/Poster-Klinik-A4.pdf",
+      "sha256": "1cdecf43be8d71964c292b83f28872b7f27db03871b85cb05e12da46e146953f"
+    },
+    {
+      "path": "Kod QR/Poster-Klinik-A4.png",
+      "sha256": "a7f138871791387a3faa66ede0d10e385d42b81a2994095844428cce34612d43"
+    },
+    {
+      "path": "Kod QR/RxOTG-Poster-A4-1800px.png",
+      "sha256": "c62d4b89c06b0848b5657592c49c875cf803568b3294e678e880952caa44b56c"
+    },
+    {
+      "path": "Kod QR/RxOTG-Tiket-100px.bmp",
+      "sha256": "47e3a221a0b386c7c4cdf889e174c85629f3ba804220f726666ede31a127ef8b"
+    },
+    {
+      "path": "Kod QR/RxOTG-Tiket-140px.bmp",
+      "sha256": "1ba6b76206634c1784a5d3f601067dba7fc6120b533beb0d092bcf7de7d4750b"
+    },
+    {
+      "path": "Kod QR/RxOTG-Tiket-180px.bmp",
+      "sha256": "681acdf5da61d53a5c3a38ca800b353f04e15040863d0aa1cca35f05e0cf3460"
+    }
+  ],
+  "workerSha256": "929218d353b10147428f4e60da59d8c40c06d9d49bd1903fa67dc5342e190284"
+}

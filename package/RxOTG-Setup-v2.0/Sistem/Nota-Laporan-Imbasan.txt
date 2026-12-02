@@ -1,0 +1,7 @@
+﻿RxOTG v13 R4
+Laporan PDF ialah rekod scan pada 31 Oktober 2026 untuk ZIP R4 asal (nama RC).
+ZIP asal: c33196a0efa2267f5f589dc4377f1e2d43094ebe1854b4f9b98436146166457a
+ZIP edaran ini menambah laporan dan nota; hash arkib berbeza dan belum diimbas semula. Semua kod operasi kekal sama.
+Keputusan asal: ZIP 0/65; Setup utama 0/60. Unsupported/timeout bukan keputusan bersih. Laporan bukan sijil keselamatan atau kelulusan Google Drive.
+
+Pakej v13 R5 menambah Worker spacing yang diuji. Laporan R4 yang disertakan ialah rekod sejarah; ZIP R5 dan Worker spacing ini belum diimbas semula ke VirusTotal.

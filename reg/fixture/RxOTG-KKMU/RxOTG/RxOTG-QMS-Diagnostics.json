@@ -1,0 +1,30 @@
+{
+  "source": "CCounterStatus",
+  "mapping": "physical",
+  "bridgePatch": "2026.10.06-auto-counters-session-v1",
+  "observedAt": "2026-11-26T05:25:30.2023352Z",
+  "bridgeVersion": "2026.09.14-physical-history-v2",
+  "counters": [
+    {
+      "lastCalled": "12600",
+      "id": "1",
+      "lastCalledAt": "2026-11-26T05:25:30.2023352Z",
+      "current": "12600",
+      "open": true
+    },
+    {
+      "lastCalled": "20005",
+      "id": "2",
+      "lastCalledAt": "2026-11-26T05:25:30.2023352Z",
+      "current": "20005",
+      "open": true
+    },
+    {
+      "lastCalled": null,
+      "id": "3",
+      "lastCalledAt": null,
+      "current": null,
+      "open": false
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+﻿RxOTG 2.0 - 26 November 2026 (calon, belum dirollout)
+
+Dibina daripada v13 R5. Nama baharu kerana tetingkap Setup direka semula.
+
+Portal (baharu): Minta bantuan farmasi.
+- Pesakit boleh menekan Minta bantuan di portal: Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu), semakan ubat, kaunseling ubat, kaunseling atau semakan alat (pen insulin, inhaler), pertanyaan am, lain-lain. Nama, telefon, nota dan nombor tiket adalah pilihan; jenis bantuan dan persetujuan privasi wajib.
+- Staf membuka halaman /tasks dengan key editor yang sedia ada: bunyi (selepas Aktifkan bunyi), tajuk tab berkelip dan lencana untuk permintaan baharu; butang Ambil, Selesai, Lepaskan dan Buka semula. Garis status tiket hanya membaca data QMS. Panggilan tetap dibuat di QMS seperti biasa; RxOTG tidak memanggil dari halaman.
+- Simpanan: permintaan selesai dipadam selepas 24 jam dan semua selepas 7 hari. Had 3 permintaan setiap 10 minit bagi setiap pemanggil dan 40 sehari bagi setiap klinik. Alamat IP tidak disimpan.
+- Dihidupkan secara lalai. Editor ada bahagian Bantuan farmasi (kotak tanda): nyahtanda untuk menyembunyikan butang dan menolak permintaan baharu.
+- Kad Minta bantuan direka semula supaya menonjol: ikon botol ubat gaya piksel (sepadan dengan maskot RxJ), tajuk besar dan butang berisi di tengah dengan lebar sesuai. Butang tutup (x) pada dialog kini ringkas tanpa kotak atau garis, dan dialog tidak lagi memfokus butang itu semasa dibuka.
+- Pilihan dan sub-pilihan bantuan khusus farmasi: Editor (bahagian Bantuan farmasi) boleh menambah, menamakan semula, menyusun, menyembunyikan dan memadam pilihan serta sub-pilihan (cth. Kaunseling peranti: Insulin, Inhaler; Perkhidmatan Nilai Tambah: Pandu lalu, Locker4U), dan Pulihkan senarai asal. Lalai: tujuh pilihan 2.0, peranti dengan Pen insulin, Inhaler, Lain-lain. Had 12 pilihan, 12 sub-pilihan setiap satu, 80 aksara; sekurang-kurangnya satu pilihan aktif. Worker mengesahkan setiap permintaan mengikut senarai farmasi itu. Permintaan menyimpan perkataan semasa dihantar. Jadual D1 2.0 sedia ada dikemas kini sendiri (dua lajur label); data lama kekal.
+- Halaman /tasks: pengepala dirapikan; medan Nama staf dengan ikon dan tinggi seragam; butang bunyi dan kunci kini ikon dengan tooltip (bunyi menunjukkan keadaan aktif). Bunyi kini diulang setiap 45 saat selagi ada permintaan Baharu dan bunyi diaktifkan; berhenti apabila diambil atau bunyi dimatikan (sebelum ini hanya sekali). Key tidak diubah.
+- Masuk /tasks lebih mudah: PIN staf 4 hingga 6 digit (pilihan) ditetapkan di Editor, bahagian Bantuan farmasi. PIN disimpan sebagai cincang berpegam (PBKDF2) dalam D1, tidak pernah dalam teks biasa; PIN mudah (0000, 1234, 123456) ditolak. Selepas PIN betul, peranti diingat 12 jam melalui token bertandatangan yang hanya sah untuk /tasks (bukan Editor, bukan muat naik) dan mati apabila PIN ditukar atau dibuang atau UPDATE_KEY ditukar. Lima PIN salah mengunci pemanggil itu 15 minit (had keseluruhan 30 percubaan salah); key Editor sentiasa berfungsi sebagai pilihan. Jika PIN tidak ditetapkan, tiada perubahan daripada sebelum ini.
+- Senarai lalai dan ayat kad dikemas kini: "Pertanyaan ubat, semakan pen insulin, ambil ubat tanpa menunggu dan lain-lain. Staf akan membantu anda." Susunan: Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu) dengan sub-pilihan Ubat Melalui Pos, Farmasi Pandu Lalu, Lokar Ubat; Pertanyaan ubat; Semakan ubat; Semakan peranti ubat; Kaunseling ubat; Kaunseling peranti ubat (Pen insulin, Inhaler (pam), Lain-lain); Pertanyaan am dan lain-lain. Farmasi yang sudah menyimpan senarai sendiri kekal dengan senarai itu; Pulihkan senarai asal memberi senarai baharu.
+- Kod rujukan kini berdasarkan tarikh (MYT) dan nombor berjalan sehari, contoh 261201-01, menggantikan kod 6 aksara. Kiraan bermula semula setiap hari (jadual D1 kecil rxotg_request_seq).
+- /tasks: ruangan Catatan ringkas (pilihan, hingga 200 aksara) selepas Ambil dan sebelum Selesai. Catatan disimpan bersama permintaan dan dipaparkan pada kad Selesai. Lajur remark ditambah sendiri pada jadual D1 sedia ada. Teks kad tanpa nombor tiket kini sejajar dengan kad lain.
+- Alat berasingan Log tugasan mingguan (Sistem\Tambahan): RxOTG-TaskLog.ps1 dan Mula-Log-Tugasan.bat menyimpan satu fail CSV setiap minggu (Isnin hingga Ahad, MYT) dalam Logs\Tasks folder operasi dan menyimpan 4 minggu terkini sahaja. Lajur: rujukan, masa, pilihan, sub-pilihan, tiket, status, staf, masa status, catatan staf. Nama, telefon dan nota pesakit tidak ditulis kerana pesakit dimaklumkan data dipadam dalam 7 hari. Ia hanya membaca alamat portal dan key daripada RxOTG-Uploader.config.json dan tidak mengubah Launcher, Bridge, Controller atau Uploader. Setup menyalinnya ke folder operasi dan memasangnya apabila Cipta pintasan desktop diklik (atau Cipta Shortcut Desktop.bat dibuka), jadi staf tidak membuka launcher tambahan: pintasan dalam folder Startup Windows memulakannya secara tersembunyi setiap kali log masuk dan ia menyemak setiap 30 minit, walaupun RxOTG ditutup atau dipaksa tutup. Jika tiada permintaan, tiada fail ditulis. Pasang-Log-Tugasan-Automatik.bat (untuk folder operasi lama) dan Buang-Log-Tugasan-Automatik.bat kekal dalam Sistem\Tambahan sebagai sandaran.
+- Penanda keluaran kekal v2.0.
+
+Setup (2.0, kemas kini):
+- Folder operasi kini mengandungi RxOTG-TaskLog.ps1, dan Cipta pintasan desktop (Cipta Shortcut Desktop.bat) turut memasang log tugasan mingguan. Nota skrin akhir kini meminta folder diletakkan di lokasi akhir dahulu, kemudian Cipta pintasan desktop.
+- Tetingkap Setup kini kelihatan tajam pada skala paparan 125% dan 150%: proses ditanda DPI-aware (sistem) dan teks dilukis dengan GDI biasa. Sebelum ini Windows meregangkan tetingkap sebagai gambar sehingga kabur. Logik Setup tidak diubah.
+- Contoh alamat portal dalam Setup dan RxOTG-Uploader.config.example.json kini https://nama-portal.workers.dev/ (bukan alamat klinik sebenar).
+
+Portal (baharu): semakan nombor tiket di halaman pesakit.
+- Huruf atau simbol dalam nombor tiket (contoh 30A1) ditolak dengan mesej jelas: nombor tiket hanya mengandungi angka. Pesakit tidak boleh meneruskan sehingga dibetulkan.
+- Petunjuk lembut berdasarkan panjang sahaja. Worker mengingati nombor tiket yang pernah dipanggil QMS (30 hari, setiap klinik) daripada muat naik Uploader yang diterima. Jika pesakit menaip nombor berpanjang berbeza daripada semua nombor itu (contoh 6 digit apabila farmasi menggunakan 4 digit), halaman memaparkan petunjuk sekali dan butang menjadi Teruskan juga. Ia tidak pernah menyekat.
+- Siri yang berbeza tetapi panjang sama (contoh 3001 apabila hanya 1xxx dan 2xxx pernah dipanggil) tidak pernah dipersoalkan.
+- Tiada petunjuk jika kurang 30 nombor dipelajari, jika tiada panjang utama (10 nombor atau lebih), atau jika perkhidmatan petunjuk tidak dapat dicapai. Logik panggilan, Bridge, Controller dan Uploader tidak diubah.
+
+Setup (UI/UX):
+- Tetingkap Setup kini 4 langkah: Maklumat farmasi, Portal Cloudflare, Semak portal, Siap. Bar kemajuan sentiasa kelihatan.
+- Ralat dan petunjuk dipaparkan di bawah ruangan berkenaan, dengan tanda betul atau salah dan bukan warna sahaja.
+- Siri nombor tiket automatik: tiada ruangan dalam Setup dan tiada julat tetap. Halaman pesakit menerima mana-mana nombor 4 hingga 6 digit, jadi ia mengikut penomboran QMS klinik sendiri (tidak terhad kepada 1000-3999 atau tiga kaunter). Semakan julat dalam Worker kekal hanya jika julat ditetapkan secara eksplisit.
+- Tiada pilihan maklum balas dalam Setup. Portal sentiasa menyertakan bahagian maklum balas dengan pautan asal baseline. Dalam Editor, klinik boleh menukar pautan atau menyahtanda kotaknya, dan bahagian itu hilang sepenuhnya daripada portal.
+- Langkah 1 direka semula: kedudukan dikira daripada satu set ukuran (label, ruangan, petunjuk, jarak baris yang sama), Kod klinik dan Alamat QMS dalam satu baris, petunjuk lebih pendek, garis pemisah sebelum folder dan nota ringkas di bawah. Tetingkap sedikit lebih tinggi.
+- Langkah Cloudflare ada senarai semak. Butang Seterusnya hanya aktif apabila semua langkah ditanda dan alamat portal sah.
+- Portal disemak secara automatik pada langkah 3. Butang menunjukkan keadaan sibuk semasa menjana atau menyemak.
+- Skrin akhir: Cipta pintasan desktop, Buka folder RxOTG dan ringkasan persediaan untuk dicetak (tanpa UPDATE_KEY).
+- Pautan Mula semula untuk menjana kod dan key baharu jika terdapat kesilapan sebelum folder akhir dijana.
+
+Keselamatan folder:
+- Folder output kekal Desktop secara lalai. Setup menguji penulisan sebelum menjana apa-apa dan menolak folder yang tidak boleh ditulis.
+- Amaran dipaparkan jika folder berada dalam OneDrive, Google Drive, Dropbox atau serupa, dan peringatan sentiasa ditunjukkan di bawah ruangan folder.
+
+Pembetulan daripada audit v13 R5 (F-04, F-05, F-06, F-08, F-09, F-10, F-11, F-12):
+- F-04 Jam PC: Worker memulangkan CLOCK_SKEW (dengan masa pelayan) jika jam PC lebih 30 s cepat atau 90 s lambat. Uploader memaparkan mesej jelas dan terus mencuba. Controller menyemak jam PC semasa mula dan berhenti dengan arahan "Sync now" jika beza melebihi 25 s. Data Bridge yang lama pada jam yang betul dilaporkan sebagai masalah Monitor, bukan jam.
+- F-05 Lebih 1,000 tiket sehari: had servedTickets dinaikkan kepada 10,000 dalam Worker. Bridge tidak diubah.
+- F-06 Penyelenggaraan: semasa mula, profil Monitor RxOTG lama (lebih 7 hari, tidak digunakan) dan fail log lebih 30 hari dipadam. Log Controller melebihi 5 MB dipusing ke RxOTG-Controller.previous.log. Uploader menulis "Upload verified" hanya apabila berubah atau setiap 60 s.
+- F-08 Pelbagai klinik: Setup menjana Worker tanpa julat tiket tetap. Pautan maklum balas asal dikekalkan (boleh diubah atau dibuang dalam Editor).
+- F-09 Tutup dengan X: Uploader berhenti sendiri dan melepaskan pemilikan portal apabila Controller tiada. Controller baharu menghentikan Uploader dan Monitor RxOTG lama dari folder yang sama sahaja. Edge staf tidak disentuh.
+- F-10 /api/link-icon: tanpa key, hanya pautan yang telah diterbitkan boleh dicari ikonnya. Editor menghantar key untuk pautan baharu.
+- F-11 Nama farmasi dengan tanda petik Word ditukar kepada tanda biasa dan di-escape dengan betul.
+- F-12 Semakan key pada laluan upload dan owner menggunakan perbandingan masa-tetap.
+
+Keserasian:
+- RxOTG hanya diuji dengan sistem QMS buatan GMS dalam persekitaran klinik kerajaan. QMS lain belum diuji.
+- Build kekal 1.13 sebagai nilai keserasian dalaman. Penanda baharu: release "v2.0" pada /health dan /api/owner.
+- Folder operasi R5 boleh berjalan dengan Worker 2.0. Setup 2.0 memerlukan Worker 2.0 dan menolak portal yang masih menggunakan kod R5.
+- Bridge kekal byte-identical dengan R5. Kedua-dua panduan PDF (Pemasangan & Setup, Penggunaan Harian & Editor) telah ditulis semula untuk RxOTG 2.0: wizard Setup 4 langkah, semakan folder, jam PC dan baris penyelesaian masalah baharu.
+
+Rollback ke R5: deploy semula RxOTG-Worker.txt R5 klinik tersebut, kembalikan folder operasi R5, dan kekalkan UPDATE_KEY yang sama. Tukar ketiga-tiganya bersama.
+
+RxOTG v13 R5
+
+Worker baseline: jarak tajuk ke kad carousel 16px kepada 4px CSS.
+Jarak antara bahagian pautan kekal 22px CSS.
+Semua komponen operasi lain dikekalkan daripada v13 R4.
+Label portal dan panduan kekal v1.13.

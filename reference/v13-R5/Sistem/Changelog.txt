@@ -1,0 +1,6 @@
+﻿RxOTG v13 R5
+
+Worker baseline: jarak tajuk ke kad carousel 16px kepada 4px CSS.
+Jarak antara bahagian pautan kekal 22px CSS.
+Semua komponen operasi lain dikekalkan daripada v13 R4.
+Label portal dan panduan kekal v1.13.

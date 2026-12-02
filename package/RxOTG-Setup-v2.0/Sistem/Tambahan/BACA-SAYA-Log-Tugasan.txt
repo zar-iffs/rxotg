@@ -1,0 +1,27 @@
+﻿Log tugasan mingguan - RxOTG 2.0
+
+Alat berasingan. Tidak mengubah Controller, Bridge, Uploader, Launcher atau logik panggilan.
+
+Biasanya tiada apa perlu dibuat di sini:
+Setup menyalin RxOTG-TaskLog.ps1 ke folder operasi RxOTG. Apabila anda klik Cipta pintasan desktop di Setup
+(atau membuka Cipta Shortcut Desktop.bat dalam folder operasi), log tugasan dipasang sekali gus:
+- pintasan dalam folder Startup Windows memulakannya secara tersembunyi setiap kali log masuk Windows;
+- ia menyemak portal setiap 30 minit, walaupun RxOTG ditutup atau dipaksa tutup; jika tiada permintaan, tiada fail ditulis.
+Staf tidak perlu membuka apa-apa launcher tambahan.
+
+Jika folder operasi dipindah atau dinamakan semula: buka Cipta Shortcut Desktop.bat sekali lagi dari folder baharu
+(ia membetulkan pintasan desktop dan log tugasan bersama).
+
+Fail dalam folder ini (sandaran sahaja):
+- Pasang-Log-Tugasan-Automatik.bat: untuk folder operasi lama yang dijana sebelum ciri ini. Salin fail ini dan
+  RxOTG-TaskLog.ps1 ke folder operasi (folder yang ada RxOTG-Uploader.config.json), kemudian bukanya sekali.
+- Buang-Log-Tugasan-Automatik.bat: berhenti dan buang pintasan Startup. Fail log sedia ada tidak dipadam.
+  (Salin ke folder operasi dahulu, bersama RxOTG-TaskLog.ps1.)
+
+Log berada di Logs\Tasks, satu fail CSV setiap minggu (Isnin hingga Ahad, waktu Malaysia): Tugasan-minggu-YYYY-MM-DD.csv.
+Hanya 4 minggu terkini disimpan; fail lebih lama dipadam sendiri.
+Portal menyimpan permintaan selesai 24 jam, jadi log tidak tertinggal apa-apa selagi PC dihidupkan sekurang-kurangnya sekali sehari.
+
+Kandungan: rujukan, masa dibuat, pilihan, sub-pilihan, nombor tiket, status, staf, masa status dan catatan staf.
+Nama pesakit, nombor telefon dan nota pesakit TIDAK disimpan, kerana pesakit dimaklumkan maklumat itu dipadam dalam 7 hari.
+Ralat dicatat dalam Logs\Tasks\TaskLog-ralat.txt (tanpa key).

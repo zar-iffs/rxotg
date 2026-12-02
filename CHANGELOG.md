@@ -1,0 +1,46 @@
+# Changelog
+
+The full Malay changelog shipped to clinics is `package/RxOTG-Setup-v2.0/Sistem/Changelog.txt`. This file is the developer summary.
+
+## 2.0 (candidate, not yet rolled out), based on v13 R5
+
+### Setup wizard
+- Redesigned as 4 steps with a progress bar and an error message under each field.
+- Ticket series are automatic, so there is no field for them.
+- Added an output-folder test, a cloud-sync folder warning and a printable summary.
+- Sharper display: the wizard now declares DPI awareness and uses GDI text rendering. Before this, Windows stretched it on 125% and 150% screens, which made the text blurry.
+
+### Patient portal: "Minta bantuan" (ask for help)
+- New card and dialog. The options and sub-options are facility specific and edited in `/editor` (up to 12 options, 12 sub-options each, 80 characters).
+- Default list, in order:
+  1. Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu): Ubat Melalui Pos, Farmasi Pandu Lalu, Lokar Ubat
+  2. Pertanyaan ubat
+  3. Semakan ubat
+  4. Semakan peranti ubat: Pen insulin, Inhaler (pam), Lain-lain
+  5. Kaunseling ubat
+  6. Kaunseling peranti ubat: Pen insulin, Inhaler (pam), Lain-lain
+  7. Pertanyaan am dan lain-lain
+- The reference code is the Malaysian date plus a running number that restarts daily, for example `261202-01`.
+- Data is stored in D1. Finished requests are deleted after 24 hours and all requests after 7 days. Limits: 3 requests per 10 minutes per caller and 40 per day. A honeypot field catches bots.
+
+### Staff page `/tasks`
+- Lists requests with ticket status read from the QMS feed (read only, no calling from the page).
+- Ambil, Selesai, Lepaskan and Buka semula buttons, with an optional staff remark before Selesai.
+- Card text lines up whether or not the request has a ticket number.
+- Sound repeats every 45 seconds while a request is still Baharu.
+- Staff sign in with the **staff PIN** (4 to 6 digits, set in `/editor`, stored salted and hashed). The device is remembered for 12 hours, and that token only opens `/tasks`. Five wrong PINs lock that caller out for 15 minutes. The Editor key still works.
+
+### Ticket entry hint
+- Letters and symbols get a clear error.
+- A soft hint appears for an unusual length once 30 numbers have been learnt. It never blocks the patient.
+
+### Weekly task log (optional, separate tool)
+- `Sistem/Tambahan/RxOTG-TaskLog.ps1` saves `/tasks` history to `Logs\Tasks\Tugasan-minggu-YYYY-MM-DD.csv` and keeps the newest 4 weeks.
+- It never writes patient names, phone numbers or patient notes.
+- Setup copies it into the operating folder, and "Cipta pintasan desktop" (`Cipta Shortcut Desktop.bat`) also installs a Windows Startup shortcut. The log then starts hidden at every login and checks every 30 minutes, even if RxOTG is closed or force-closed. With no requests it writes nothing. Staff never open an extra launcher. `Pasang-`/`Buang-Log-Tugasan-Automatik.bat` stay in `Tambahan` as a fallback for older folders.
+
+### Accepted audit fixes
+- F-04 clock check, F-05 upload limit 10000, F-06 housekeeping and log throttle, F-08 accept any 4 to 6 digit ticket, F-09 orphan stop, F-10 icon allowlist, F-11, F-12 constant-time key compare.
+
+### Unchanged by design
+- The calling logic, Bridge, Launcher, Controller and Uploader. A regression chain shows all 15 calling scenarios identical to v13 R5.

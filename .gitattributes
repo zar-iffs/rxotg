@@ -1,0 +1,13 @@
+# Source files: LF everywhere, so bash scripts still run after a Windows checkout.
+* text=auto eol=lf
+
+# The package files are hashed (SHA256SUMS.txt, Baseline.sha256.txt, Setup-RxOTG.ps1).
+# Keep their bytes exactly as committed: no line-ending conversion on any platform.
+package/**      -text
+reference/**    -text
+reg/fixture/**  -text
+*.ps1           -text
+*.bat           -text
+*.png           binary
+*.ico           binary
+*.bmp           binary

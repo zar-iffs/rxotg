@@ -1,0 +1,876 @@
+[
+ {
+  "step": "01 idle, no calls",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    null,
+    null
+   ],
+   [
+    "2",
+    true,
+    null,
+    null
+   ],
+   [
+    "3",
+    false,
+    null,
+    null
+   ]
+  ],
+  "calls": [],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "unavailable",
+   "1002": "unavailable",
+   "1003": "unavailable",
+   "1004": "unavailable",
+   "1010": "unavailable",
+   "1011": "unavailable",
+   "2001": "unavailable",
+   "2002": "unavailable",
+   "2003": "unavailable",
+   "3001": "unavailable",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "unavailable",
+   "123456": "unavailable"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "02 K1 calls 1001",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    "1001",
+    "1001"
+   ],
+   [
+    "2",
+    true,
+    null,
+    null
+   ],
+   [
+    "3",
+    false,
+    null,
+    null
+   ]
+  ],
+  "calls": [
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "called@1",
+   "1002": "near",
+   "1003": "near",
+   "1004": "waiting",
+   "1010": "waiting",
+   "1011": "waiting",
+   "2001": "unavailable",
+   "2002": "unavailable",
+   "2003": "unavailable",
+   "3001": "unavailable",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "unavailable",
+   "123456": "unavailable"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "03 K2 calls 2001",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    "1001",
+    "1001"
+   ],
+   [
+    "2",
+    true,
+    "2001",
+    "2001"
+   ],
+   [
+    "3",
+    false,
+    null,
+    null
+   ]
+  ],
+  "calls": [
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "called@1",
+   "1002": "near",
+   "1003": "near",
+   "1004": "waiting",
+   "1010": "waiting",
+   "1011": "waiting",
+   "2001": "called@2",
+   "2002": "near",
+   "2003": "near",
+   "3001": "unavailable",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "unavailable",
+   "123456": "unavailable"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "04 K1 calls next 1002",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    "1002",
+    "1002"
+   ],
+   [
+    "2",
+    true,
+    "2001",
+    "2001"
+   ],
+   [
+    "3",
+    false,
+    null,
+    null
+   ]
+  ],
+  "calls": [
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "called@1",
+   "1003": "near",
+   "1004": "near",
+   "1010": "waiting",
+   "1011": "waiting",
+   "2001": "called@2",
+   "2002": "near",
+   "2003": "near",
+   "3001": "unavailable",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "unavailable",
+   "123456": "unavailable"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "05 K1 recalls 1002",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    "1002",
+    "1002"
+   ],
+   [
+    "2",
+    true,
+    "2001",
+    "2001"
+   ],
+   [
+    "3",
+    false,
+    null,
+    null
+   ]
+  ],
+  "calls": [
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "called@1",
+   "1003": "near",
+   "1004": "near",
+   "1010": "waiting",
+   "1011": "waiting",
+   "2001": "called@2",
+   "2002": "near",
+   "2003": "near",
+   "3001": "unavailable",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "unavailable",
+   "123456": "unavailable"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "06 burst: K2 2002, K1 1003, K3 3001",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    "1003",
+    "1003"
+   ],
+   [
+    "2",
+    true,
+    "2002",
+    "2002"
+   ],
+   [
+    "3",
+    true,
+    "3001",
+    "3001"
+   ]
+  ],
+  "calls": [
+   "3001@3",
+   "2002@2",
+   "1003@1",
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "missed",
+   "1003": "called@1",
+   "1004": "near",
+   "1010": "waiting",
+   "1011": "waiting",
+   "2001": "missed",
+   "2002": "called@2",
+   "2003": "near",
+   "3001": "called@3",
+   "3002": "near",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "unavailable",
+   "123456": "unavailable"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "07 K1 finishes (no current ticket)",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    null,
+    "1003"
+   ],
+   [
+    "2",
+    true,
+    "2002",
+    "2002"
+   ],
+   [
+    "3",
+    true,
+    "3001",
+    "3001"
+   ]
+  ],
+  "calls": [
+   "3001@3",
+   "2002@2",
+   "1003@1",
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "missed",
+   "1003": "called@1",
+   "1004": "near",
+   "1010": "waiting",
+   "1011": "waiting",
+   "2001": "missed",
+   "2002": "called@2",
+   "2003": "near",
+   "3001": "called@3",
+   "3002": "near",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "unavailable",
+   "123456": "unavailable"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "08 K1 skips ahead to 1010",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    "1010",
+    "1010"
+   ],
+   [
+    "2",
+    true,
+    "2002",
+    "2002"
+   ],
+   [
+    "3",
+    true,
+    "3001",
+    "3001"
+   ]
+  ],
+  "calls": [
+   "1010@1",
+   "3001@3",
+   "2002@2",
+   "1003@1",
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "missed",
+   "1003": "missed",
+   "1004": "unavailable",
+   "1010": "called@1",
+   "1011": "near",
+   "2001": "missed",
+   "2002": "called@2",
+   "2003": "near",
+   "3001": "called@3",
+   "3002": "near",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "unavailable",
+   "123456": "unavailable"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "09 5-digit 12345, 6-digit 123456, 3-digit 999 on K2/K3/K1",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    null,
+    "1010"
+   ],
+   [
+    "2",
+    true,
+    "12345",
+    "12345"
+   ],
+   [
+    "3",
+    true,
+    "123456",
+    "123456"
+   ]
+  ],
+  "calls": [
+   "123456@3",
+   "12345@2",
+   "1010@1",
+   "3001@3",
+   "2002@2",
+   "1003@1",
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "missed",
+   "1003": "missed",
+   "1004": "unavailable",
+   "1010": "called@1",
+   "1011": "near",
+   "2001": "missed",
+   "2002": "missed",
+   "2003": "unavailable",
+   "3001": "missed",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "called@2",
+   "123456": "called@3"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "10 QMS session lost (logout), 105 s",
+  "ok": false,
+  "stale": true,
+  "counters": [
+   [
+    "1",
+    true,
+    null,
+    "1010"
+   ],
+   [
+    "2",
+    true,
+    "12345",
+    "12345"
+   ],
+   [
+    "3",
+    true,
+    "123456",
+    "123456"
+   ]
+  ],
+  "calls": [
+   "123456@3",
+   "12345@2",
+   "1010@1",
+   "3001@3",
+   "2002@2",
+   "1003@1",
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "stale",
+   "1001": "stale",
+   "1002": "stale",
+   "1003": "stale",
+   "1004": "stale",
+   "1010": "stale",
+   "1011": "stale",
+   "2001": "stale",
+   "2002": "stale",
+   "2003": "stale",
+   "3001": "stale",
+   "3002": "stale",
+   "5000": "stale",
+   "5499": "stale",
+   "5500": "stale",
+   "9999": "stale",
+   "12345": "stale",
+   "123456": "stale"
+  },
+  "uploader": "unconfirmed"
+ },
+ {
+  "step": "11 QMS session restored",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    null,
+    "1010"
+   ],
+   [
+    "2",
+    true,
+    "12345",
+    "12345"
+   ],
+   [
+    "3",
+    true,
+    "123456",
+    "123456"
+   ]
+  ],
+  "calls": [
+   "123456@3",
+   "12345@2",
+   "1010@1",
+   "3001@3",
+   "2002@2",
+   "1003@1",
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "missed",
+   "1003": "missed",
+   "1004": "unavailable",
+   "1010": "called@1",
+   "1011": "near",
+   "2001": "missed",
+   "2002": "missed",
+   "2003": "unavailable",
+   "3001": "missed",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "called@2",
+   "123456": "called@3"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "12 K2 calls 2003 after recovery",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    null,
+    "1010"
+   ],
+   [
+    "2",
+    true,
+    "2003",
+    "2003"
+   ],
+   [
+    "3",
+    true,
+    "123456",
+    "123456"
+   ]
+  ],
+  "calls": [
+   "2003@2",
+   "123456@3",
+   "12345@2",
+   "1010@1",
+   "3001@3",
+   "2002@2",
+   "1003@1",
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "missed",
+   "1003": "missed",
+   "1004": "unavailable",
+   "1010": "called@1",
+   "1011": "near",
+   "2001": "missed",
+   "2002": "missed",
+   "2003": "called@2",
+   "3001": "missed",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "missed",
+   "123456": "called@3"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "13 Worker clock 60 s ahead",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    null,
+    "1010"
+   ],
+   [
+    "2",
+    true,
+    "2003",
+    "2003"
+   ],
+   [
+    "3",
+    true,
+    "123456",
+    "123456"
+   ]
+  ],
+  "calls": [
+   "2003@2",
+   "123456@3",
+   "12345@2",
+   "1010@1",
+   "3001@3",
+   "2002@2",
+   "1003@1",
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "missed",
+   "1003": "missed",
+   "1004": "unavailable",
+   "1010": "called@1",
+   "1011": "near",
+   "2001": "missed",
+   "2002": "missed",
+   "2003": "called@2",
+   "3001": "missed",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "missed",
+   "123456": "called@3"
+  },
+  "uploader": "unconfirmed"
+ },
+ {
+  "step": "14 Worker clock back to normal",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    null,
+    "1010"
+   ],
+   [
+    "2",
+    true,
+    "2003",
+    "2003"
+   ],
+   [
+    "3",
+    true,
+    "123456",
+    "123456"
+   ]
+  ],
+  "calls": [
+   "2003@2",
+   "123456@3",
+   "12345@2",
+   "1010@1",
+   "3001@3",
+   "2002@2",
+   "1003@1",
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "missed",
+   "1003": "missed",
+   "1004": "unavailable",
+   "1010": "called@1",
+   "1011": "near",
+   "2001": "missed",
+   "2002": "missed",
+   "2003": "called@2",
+   "3001": "missed",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "missed",
+   "123456": "called@3"
+  },
+  "uploader": "live"
+ },
+ {
+  "step": "15 1,500 older tickets already served",
+  "ok": true,
+  "stale": false,
+  "counters": [
+   [
+    "1",
+    true,
+    null,
+    "1010"
+   ],
+   [
+    "2",
+    true,
+    "2003",
+    "2003"
+   ],
+   [
+    "3",
+    true,
+    "123456",
+    "123456"
+   ]
+  ],
+  "calls": [
+   "2003@2",
+   "123456@3",
+   "12345@2",
+   "1010@1",
+   "3001@3",
+   "2002@2",
+   "1003@1",
+   "1002@1",
+   "2001@2",
+   "1001@1"
+  ],
+  "served": 0,
+  "servedHead": [],
+  "waiting": [],
+  "historyComplete": false,
+  "states": {
+   "1000": "unavailable",
+   "1001": "missed",
+   "1002": "missed",
+   "1003": "missed",
+   "1004": "unavailable",
+   "1010": "called@1",
+   "1011": "near",
+   "2001": "missed",
+   "2002": "missed",
+   "2003": "called@2",
+   "3001": "missed",
+   "3002": "unavailable",
+   "5000": "unavailable",
+   "5499": "unavailable",
+   "5500": "unavailable",
+   "9999": "unavailable",
+   "12345": "missed",
+   "123456": "called@3"
+  },
+  "uploader": "live"
+ }
+]

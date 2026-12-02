@@ -1,0 +1,7 @@
+﻿RxOTG v13 R5 - 2 November 2026
+
+Worker spacing dimasukkan sebagai baseline. Semua komponen operasi lain byte-identical dengan v13 R4.
+Ujian: PowerShell 7.4.6 Linux + adapter Windows/HTTP/grafik; Chromium; SQLite sebagai adapter D1.
+Sintaks, setup/key lifecycle, failure/retry, parser kaunter, Monitor/Q, ownership, 1050 status v11, editor dan 28 senario spacing diuji.
+Windows/PowerShell 5.1, QMS dan D1 Cloudflare sebenar serta cetakan fizikal tidak dijalankan dalam sesi ini.
+Laporan VirusTotal R4 ialah rekod sejarah; ZIP R5 belum diimbas semula.

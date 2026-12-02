@@ -1,0 +1,17 @@
+{
+  "name": "rxotg",
+  "version": "2.0.0",
+  "private": true,
+  "description": "RxOTG 2.0 build and simulation tests (not deployed; the Worker ships as package/.../Baseline/RxOTG-Worker.js)",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "jsqr": "1.4.0",
+    "playwright": "1.63.0",
+    "pngjs": "7.0.0",
+    "ws": "8.18.0"
+  },
+  "scripts": {
+    "test": "bash reg/final3.sh"
+  }
+}

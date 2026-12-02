@@ -1,0 +1,49 @@
+# ---- secrets and real configs (see SECURITY.md) ----
+*.config.json
+!*.config.example.json
+*key*.txt
+*.key
+.dev.vars
+.wrangler/
+**/Kod*Key*
+**/Portal-Key-*.txt
+
+# ---- clinic and patient data ----
+Logs/
+**/Logs/
+*.csv
+*.log
+**/Cloudflare/RxOTG-Worker.txt
+**/out/RxOTG-*/
+
+# ---- build output ----
+*.zip
+*.pdf
+!docs/**/*.pdf
+!package/**/*.pdf
+!reference/**/*.pdf
+worker/out/
+dist/
+preview/
+
+# ---- local simulation and test leftovers ----
+sim/
+reg/*.out
+reg/out-*.json
+reg/rt-*/
+reg/rtb-*/
+reg/*.log
+reg/drive-*.log
+reg/out-v2.json
+tools/worker-v2.mjs
+tests/**/out/
+test-results/
+playwright-report/
+
+# ---- tooling ----
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.tmp

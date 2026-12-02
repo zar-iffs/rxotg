@@ -1,0 +1,97 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tugasan bantuan</title>
+<style>
+:root{--navy:#153e59;--blue:#155479;--ink:#203b4b;--muted:#637887;--line:#dce6eb;--bg:#edf3f7;--ok:#1d7a46;--warn:#a35a00;--bad:#a2372b;font-family:Inter,"Aptos","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}.tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.who{display:flex;align-items:center;gap:9px;height:42px;padding:0 13px;border-radius:12px;background:#ffffff1a;border:1px solid #ffffff3d;color:#fff;transition:background .15s,border-color .15s}.who:focus-within{background:#ffffff2e;border-color:#ffffffa6}
+.who svg{width:18px;height:18px;flex:none;opacity:.85}header .who input{background:transparent;border:0;outline:0;box-shadow:none;color:#fff;font-size:15px;font-weight:550;width:150px;height:100%;padding:0;min-width:0}header .who input::placeholder{color:#ffffffa8;font-weight:400}
+.ib{width:42px;height:42px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;flex:none}.ib svg{width:21px;height:21px;pointer-events:none}.ib:hover{background:#ffffff33}button.ib.on{background:#d9f1e3;border-color:#d9f1e3;color:var(--ok)}button.ib.on:hover{background:#c8ebd8}
+header h1{font-size:19px;margin:0;font-weight:650}.badge{background:#e8b04a;color:#2b1d00;border-radius:20px;padding:2px 11px;font-weight:700;font-size:15px;min-width:30px;text-align:center}.badge.zero{background:#ffffff26;color:#fff}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;min-height:40px}button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}button.ghost{background:#ffffff1f;border-color:#ffffff55;color:#fff}
+main{max-width:920px;margin:0 auto;padding:18px 16px 60px}.banner{padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:14px}.banner.err{background:#fbe9e6;color:var(--bad)}.banner.info{background:#fff;border:1px solid var(--line)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:176px 1fr;gap:6px 18px;align-items:start;box-shadow:0 4px 18px #153e590d}.card.new{border-color:#e8b04a;box-shadow:0 0 0 3px #e8b04a33}
+.tk{text-align:center;min-width:0}.tk .n{font-size:44px;font-weight:750;letter-spacing:1px;color:var(--navy);line-height:1}.tk .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.tk .none{font-size:18px;color:var(--muted);font-weight:600;padding:10px 0}
+.qs{font-size:12.5px;margin-top:6px;padding:3px 8px;border-radius:8px;background:#eef3f6;color:var(--muted);display:inline-block}.qs.call{background:#e5f4ec;color:var(--ok)}.qs.done{background:#f1f1f1}
+.type{font-size:18px;font-weight:650}.meta{color:var(--muted);font-size:14px}.note{margin:6px 0;padding:8px 10px;background:#f7fafb;border-radius:10px;font-size:14.5px;overflow-wrap:anywhere}
+.remark{width:100%;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px}.remark:focus{outline:2px solid #2f8bc0;outline-offset:1px;border-color:var(--blue)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px}.pill.baru{background:#fdeacb;color:var(--warn)}.pill.diurus{background:#dcecf7;color:var(--blue)}.pill.selesai{background:#e5f4ec;color:var(--ok)}
+a.tel{color:var(--blue);font-weight:650;text-decoration:none}.empty{text-align:center;color:var(--muted);padding:50px 10px}
+.lock{max-width:380px;margin:12vh auto;background:#fff;padding:26px;border-radius:20px;border:1px solid var(--line)}.rem{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--muted);margin:0 0 12px}.rem input{width:18px;height:18px;margin:2px 0 0;padding:0;flex:none}.lock input[type=password]:focus{outline:2px solid #2f8bc0;outline-offset:1px;border-color:var(--blue)}.rem small{display:block}.lock input[type=password]{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:10px 0}details summary{cursor:pointer;color:var(--muted);margin:14px 0 8px}
+@media(max-width:560px){.card{grid-template-columns:1fr}.tk{text-align:left}header{padding:10px 14px}.tools{width:100%}.who{flex:1;min-width:0}header .who input{width:100%}}
+</style></head><body>
+<div id="lock" class="lock" hidden><h1 style="margin-top:0;font-size:20px">Tugasan bantuan farmasi</h1><p class="meta">Masukkan PIN staf (4 hingga 6 digit), atau key RxOTG yang sama seperti Editor.</p>
+<form id="lock-form"><input id="key" type="password" autocomplete="off" aria-label="PIN staf atau key RxOTG" placeholder="PIN staf atau key">
+<label class="rem"><input id="remember" type="checkbox" checked><span>Ingat peranti ini selama 12 jam <small>(nyahtanda pada PC kongsi)</small></span></label><div id="lock-err" class="banner err" role="alert" hidden></div><button class="primary" type="submit" style="width:100%">Buka senarai tugasan</button></form></div>
+<div id="app" hidden>
+<header><div class="brand"><h1>Tugasan bantuan</h1><span id="badge" class="badge zero" aria-live="polite">0</span></div>
+<div class="tools"><label class="who" title="Nama staf yang mengambil tugasan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg><input id="who" maxlength="30" placeholder="Nama staf" aria-label="Nama staf" autocomplete="off"></label>
+<button id="sound" class="ghost ib" type="button" title="Aktifkan bunyi" aria-label="Aktifkan bunyi" aria-pressed="false"></button><button id="lockbtn" class="ghost ib" type="button" title="Kunci" aria-label="Kunci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div></header>
+<main><div id="msg" class="banner info" hidden role="status"></div><div id="list"></div><details id="donebox" hidden><summary id="donesum"></summary><div id="done"></div></details>
+<p class="meta" style="margin-top:24px">Staf memanggil pesakit melalui QMS seperti biasa. Halaman ini hanya memaparkan permintaan dan status tiket (baca sahaja). Permintaan dipadam secara automatik: selesai selepas 24 jam, semua selepas 7 hari. <a class="tel" href="/editor">Buka Editor</a></p></main></div>
+<script>
+const TYPES={vas:'Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu)',med_enquiry:'Pertanyaan ubat',med_check:'Semakan ubat',med_counsel:'Kaunseling ubat',device_counsel:'Kaunseling peranti ubat',device_check:'Semakan peranti ubat',enquiry:'Pertanyaan am dan lain-lain',other:'Lain-lain'};
+const DEV={pen_insulin:'Pen insulin',inhaler:'Inhaler (pam)',other:'Lain-lain',pos:'Ubat Melalui Pos',pandu_lalu:'Farmasi Pandu Lalu',lokar:'Lokar Ubat'};
+const $=id=>document.getElementById(id);let key=null,known=null,soundOn=false,audio=null,queue=null,unseen=0,flashT=null,timer=null,failures=0;
+const LS='rxotg_staff_token';
+function savedToken(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&typeof o.t==='string'&&o.exp>Date.now())return o.t;localStorage.removeItem(LS);}catch{}return null;}
+function forget(){try{sessionStorage.removeItem('rxotg_key');localStorage.removeItem(LS);}catch{}}
+try{key=sessionStorage.getItem('rxotg_key');}catch{}if(!key)key=savedToken();
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
+function show(locked,err){$('lock').hidden=!locked;$('app').hidden=locked;if(locked){$('lock-err').hidden=!err;$('lock-err').textContent=err||'';$('key').focus();}}
+function stop(){clearTimeout(timer);}
+$('lock-form').onsubmit=async e=>{e.preventDefault();const v=$('key').value.trim();if(!v)return;
+ if(/^\d{4,6}$/.test(v)){const btn=$('lock-form').querySelector('button');btn.disabled=true;
+  try{const r=await fetch('/api/staff-login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:v})});const b=await r.json().catch(()=>({}));
+   if(!r.ok||!b.ok){btn.disabled=false;$('key').value='';return show(true,b.error||'PIN tidak sah.');}
+   key=b.token;try{if($('remember').checked)localStorage.setItem(LS,JSON.stringify({t:b.token,exp:b.expiresAt}));else sessionStorage.setItem('rxotg_key',b.token);}catch{}
+  }catch{btn.disabled=false;return show(true,'Tiada sambungan. Cuba lagi.');}
+  btn.disabled=false;}
+ else{key=v;try{sessionStorage.setItem('rxotg_key',key);}catch{}}
+ $('key').value='';known=null;start();};
+$('lockbtn').onclick=()=>{stop();forget();key=null;show(true);};
+try{$('who').value=localStorage.getItem('rxotg_staff')||'';}catch{}
+$('who').onchange=()=>{try{localStorage.setItem('rxotg_staff',$('who').value.trim());}catch{}};
+const ICO_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',ICO_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+function paintSound(){const b=$('sound'),t=soundOn?'Bunyi aktif, diulang setiap 45 saat selagi ada tugasan baharu (tekan untuk matikan)':'Aktifkan bunyi';b.innerHTML=soundOn?ICO_ON:ICO_OFF;b.classList.toggle('on',soundOn);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(soundOn));}paintSound();
+$('sound').onclick=()=>{soundOn=!soundOn;if(soundOn){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume();}catch{}beep();}paintSound();};
+let lastBeep=0;const REMIND_MS=45000;
+function beep(){if(!soundOn||!audio)return;lastBeep=Date.now();try{for(let i=0;i<3;i++){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(audio.destination);const t=audio.currentTime+i*.35;o.start(t);o.stop(t+.22);}}catch{}}
+// Reminder: while any request is still BAHARU and sound is on, repeat the tone every 45 s. Stops once staff take it (Ambil) or turn sound off.
+setInterval(()=>{if(soundOn&&(window._n||0)>0&&key&&Date.now()-lastBeep>=REMIND_MS-500)beep();},5000);
+function setTitle(n){document.title=(n>0?'('+n+') ':'')+'Tugasan bantuan';}
+function flash(on){clearInterval(flashT);flashT=null;if(!on){setTitle(window._n||0);return;}let a=false;flashT=setInterval(()=>{a=!a;document.title=a?'★ PERMINTAAN BAHARU':'('+(window._n||0)+') Tugasan bantuan';},1000);}
+window.addEventListener('focus',()=>{unseen=0;flash(false);});document.addEventListener('click',()=>{if(unseen){unseen=0;flash(false);}});
+function age(iso){const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));return m<1?'baru sebentar tadi':m<60?m+' min lalu':Math.round(m/60)+' jam lalu';}
+function qline(t){if(!t)return null;const s=queue&&queue.status;if(!s||!Array.isArray(s.counters)||!(Date.now()-Date.parse(s.observedAt||s.lastUpdated||0)<120000))return ['Status tiket tidak tersedia','' ];
+ const c=s.counters.find(c=>String(c.current)===t);if(c)return['Sedang dipanggil di Kaunter '+c.id,'call'];if((s.servedTickets||[]).map(String).includes(t))return['Tiket sudah dilayan','done'];
+ const k=(s.calls||[]).find(c=>String(c.ticket)===t);if(k)return['Pernah dipanggil di Kaunter '+k.counterId,'done'];return['Belum dipanggil',''];}
+const remarks={};
+async function act(id,status,remark){try{const r=await fetch('/api/tasks/update',{method:'POST',headers:{authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify({id,status,handledBy:$('who').value.trim(),remark:remark||''})});if(r.status===401)return lockOut();if(!r.ok){const b=await r.json().catch(()=>({}));note(b.error||'Tindakan gagal.',true);}else if(remark)delete remarks[id];}catch{note('Tiada sambungan.',true);}poll();}
+function note(t,err){$('msg').hidden=!t;$('msg').className='banner '+(err?'err':'info');$('msg').textContent=t||'';}
+function lockOut(){stop();forget();key=null;show(true,'PIN atau key tidak sah, atau sudah tamat. Cuba semula.');}
+function card(r){const c=el('article','card'+(r.status==='baru'?' new':''));const tk=el('div','tk');tk.append(el('div','l','Tiket'));
+ if(r.ticket){tk.append(el('div','n',r.ticket));const q=qline(r.ticket);if(q)tk.append(el('div','qs '+q[1],q[0]));}else tk.append(el('div','none','Tiada tiket'));c.append(tk);
+ const b=el('div');b.append(el('div','type',(r.type_label||TYPES[r.type]||r.type)+((r.sub_label||r.device_kind)?' – '+(r.sub_label||DEV[r.device_kind]||r.device_kind):'')));
+ const who=[r.name||'Tanpa nama',age(r.created_at),'Rujukan '+r.ref].join(' · ');b.append(el('div','meta',who));if(r.note)b.append(el('div','note',r.note));
+ const row=el('div','row');const p=el('span','pill '+r.status,{baru:'BAHARU',diurus:'DIURUS',selesai:'SELESAI'}[r.status]);row.append(p);if(r.handled_by)row.append(el('span','meta','oleh '+r.handled_by));
+ if(r.phone){const a=el('a','tel',r.phone);a.href='tel:'+r.phone;row.append(a);const cp=el('button','', 'Salin');cp.type='button';cp.onclick=()=>{try{navigator.clipboard.writeText(r.phone);cp.textContent='Disalin';}catch{}};row.append(cp);}
+ let rin=null;if(r.status==='diurus'){rin=el('input','remark');rin.type='text';rin.maxLength=200;rin.placeholder='Catatan ringkas (pilihan)';rin.setAttribute('aria-label','Catatan ringkas sebelum Selesai');rin.dataset.rid=r.id;rin.value=remarks[r.id]??r.remark??'';rin.oninput=()=>{remarks[r.id]=rin.value;};}
+ const mk=(t,s,cls)=>{const x=el('button',cls||'',t);x.type='button';x.onclick=()=>act(r.id,s,s==='selesai'&&rin?rin.value.trim():'');row.append(x);};
+ if(r.status==='baru')mk('Ambil','diurus','primary');if(r.status==='diurus')mk('Selesai','selesai','primary');if(r.status!=='baru')mk(r.status==='selesai'?'Buka semula':'Lepaskan','baru');
+ if(rin)b.append(rin);
+ b.append(row);if(r.status==='selesai'&&r.remark)b.append(el('div','note','Catatan: '+r.remark));c.append(b);return c;}
+function render(list){const ae=document.activeElement,fid=ae&&ae.dataset?ae.dataset.rid:null,pos=fid?ae.selectionStart:0;const open=list.filter(r=>r.status!=='selesai'),done=list.filter(r=>r.status==='selesai');const nb=list.filter(r=>r.status==='baru').length;window._n=nb;
+ $('badge').textContent=nb;$('badge').className='badge'+(nb?'':' zero');if(!flashT)setTitle(nb);
+ const L=$('list');L.replaceChildren();if(!open.length)L.append(el('div','empty','Tiada permintaan aktif. Halaman ini dikemas kini secara automatik.'));open.forEach(r=>L.append(card(r)));
+ $('donebox').hidden=!done.length;$('donesum').textContent='Selesai ('+done.length+')';$('done').replaceChildren(...done.map(card));
+ if(fid){const n=document.querySelector('input.remark[data-rid="'+fid+'"]');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch{}}}}
+async function poll(once){stop();if(!key)return;let ok=false;
+ try{const [t,s]=await Promise.all([fetch('/api/tasks',{headers:{authorization:'Bearer '+key},cache:'no-store'}),fetch('/api/status',{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]);
+  if(t.status===401)return lockOut();const b=await t.json();if(!t.ok||!b.ok)throw 0;queue=s&&s.ok?s:null;failures=0;ok=true;note('');
+  const ids=new Set(b.requests.map(r=>r.id));if(known){const fresh=b.requests.filter(r=>r.status==='baru'&&!known.has(r.id));if(fresh.length){unseen+=fresh.length;beep();if(!document.hasFocus())flash(true);}}known=ids;render(b.requests);}
+ catch{failures++;if(failures>=2)note('Tiada sambungan ke portal. Mencuba semula…',true);}
+ if(!once)timer=setTimeout(poll,5000);}
+function start(){show(false);poll();}
+if(key)start();else show(true);
+</script></body></html>
