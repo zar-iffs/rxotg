@@ -167,17 +167,17 @@ test('staff can still read and finish existing requests after the feature is swi
 const put = async (e, assistance) => { const g = await edit(e, '/api/link-editor'); return edit(e, '/api/link-editor', { method: 'PUT', body: JSON.stringify({ revision: g.body.revision, content: { ...g.body.content, assistance } }) }); };
 const MINE = () => ({ enabled: true, options: [
   { id: 'o_dev', label: 'Kaunseling peranti', enabled: true, subs: [{ id: 's_ins', label: 'Insulin' }, { id: 's_inh', label: 'Inhaler' }] },
-  { id: 'o_vas', label: 'Daftar VAS', enabled: true, subs: [{ id: 's_pl', label: 'Pandu lalu' }, { id: 's_l4u', label: 'Locker4U' }] },
+  { id: 'o_vas', label: 'Daftar MyUbat', enabled: true, subs: [{ id: 's_pl', label: 'Pandu lalu' }, { id: 's_l4u', label: 'Locker4U' }] },
   { id: 'o_off', label: 'Tidak ditawarkan', enabled: false, subs: [] },
   { id: 'o_q', label: 'Soalan', enabled: true, subs: [] }] });
 test('defaults follow the clinic wording and order; device options carry Pen insulin, Inhaler (pam) and Lain-lain', async () => {
   const e = env(); const o = (await edit(e, '/api/link-editor')).body.content.assistance.options;
-  assert.deepEqual(o.map(x => x.label), ['Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu)', 'Pertanyaan ubat', 'Semakan ubat', 'Semakan peranti ubat', 'Kaunseling ubat', 'Kaunseling peranti ubat', 'Pertanyaan am dan lain-lain']);
+  assert.deepEqual(o.map(x => x.label), ['MyUbat (ambil ubat tanpa menunggu)', 'Pertanyaan ubat', 'Semakan ubat', 'Semakan peranti ubat', 'Kaunseling ubat', 'Kaunseling peranti ubat', 'Pertanyaan am dan lain-lain']);
   for (const id of ['device_counsel', 'device_check']) assert.deepEqual(o.find(x => x.id === id).subs.map(x => x.label), ['Pen insulin', 'Inhaler (pam)', 'Lain-lain']); assert.deepEqual(o.find(x => x.id === 'vas').subs.map(x => x.label), ['Ubat Melalui Pos', 'Farmasi Pandu Lalu', 'Lokar Ubat']); assert.ok(o.filter(x => !['vas', 'device_counsel', 'device_check'].includes(x.id)).every(x => x.subs.length === 0));
 });
 test('custom options and sub-options round-trip, are public, and are what the Worker accepts', async () => {
   const e = env(); const p = await put(e, MINE()); assert.equal(p.status, 200);
-  const pub = (await call(e, '/api/promo-content')).body.content.assistance; assert.deepEqual(pub.options.map(x => x.label), ['Kaunseling peranti', 'Daftar VAS', 'Tidak ditawarkan', 'Soalan']);
+  const pub = (await call(e, '/api/promo-content')).body.content.assistance; assert.deepEqual(pub.options.map(x => x.label), ['Kaunseling peranti', 'Daftar MyUbat', 'Tidak ditawarkan', 'Soalan']);
   assert.equal((await submit(e, good({ type: 'med_check' }), 'm1')).body.field, 'type');           // old id no longer exists here
   assert.equal((await submit(e, good({ type: 'o_off' }), 'm2')).body.field, 'type');              // switched off
   assert.equal((await submit(e, good({ type: 'o_dev' }), 'm3')).body.field, 'sub');               // sub-option required
@@ -191,7 +191,19 @@ test('custom options and sub-options round-trip, are public, and are what the Wo
 test('a request keeps the wording it was made with when the option is renamed or removed later', async () => {
   const e = env(); await put(e, MINE()); await submit(e, good({ type: 'o_vas', sub: 's_pl' }), 'r1');
   const m = MINE(); m.options[1].label = 'Nama baharu'; m.options[1].subs = [{ id: 's_x', label: 'Lain' }]; assert.equal((await put(e, m)).status, 200);
-  const r = (await staff(e, '/api/tasks')).body.requests[0]; assert.equal(r.type_label, 'Daftar VAS'); assert.equal(r.sub_label, 'Pandu lalu');
+  const r = (await staff(e, '/api/tasks')).body.requests[0]; assert.equal(r.type_label, 'Daftar MyUbat'); assert.equal(r.sub_label, 'Pandu lalu');
+});
+test('the old "Perkhidmatan Nilai Tambah Farmasi" wording is shown as MyUbat, id vas is unchanged', async () => {
+  const OLD = 'Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu)', NEW = 'MyUbat (ambil ubat tanpa menunggu)';
+  const e = env(); const base = (await edit(e, '/api/link-editor')).body.content.assistance;
+  assert.equal(base.options.find(x => x.id === 'vas').label, NEW);
+  const old = { ...base, options: base.options.map(o => o.id === 'vas' ? { ...o, label: OLD } : o) };
+  assert.equal((await put(e, old)).status, 200);                       // a saved copy with the old wording is accepted ...
+  const pub = (await call(e, '/api/promo-content')).body.content.assistance;
+  assert.equal(pub.options.find(x => x.id === 'vas').label, NEW);      // ... and shown as MyUbat
+  await submit(e, good({ type: 'vas', sub: 'pos' }), 'my1');
+  e.DB.db.prepare('UPDATE rxotg_requests SET type_label=?').run(OLD);   // a request stored before the rename
+  const r = (await staff(e, '/api/tasks')).body.requests[0]; assert.equal(r.type, 'vas'); assert.equal(r.type_label, NEW);
 });
 test('invalid option lists are refused and nothing is saved', async () => {
   const e = env(); const base = MINE(); const bads = {

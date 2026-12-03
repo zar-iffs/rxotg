@@ -33,7 +33,8 @@ eh = base64.b64decode(em.group(2)).decode('utf8')
 cut = eh.find('</style>')
 css = re.sub(r'#feedback-editor([^{,]*)\{', r'#feedback-editor\1,#assist-editor\1{', eh[:cut])
 eh = css + eh[cut:]
-eh = sub1(eh, '</details><div class="savebar">', '</details><details id="assist-editor" class="section"><summary><span class="summary-text section-label">Bantuan farmasi</span></summary><div id="assist-fields"></div></details><div class="savebar">')
+# Same order as the patient portal: assistance card first, then carousel, then links (feedback last)
+eh = sub1(eh, '<h2 class="major-title">CAROUSEL</h2>', '<h2 class="major-title">BANTUAN FARMASI</h2><details id="assist-editor" class="section"><summary><span class="summary-text section-label">Bantuan farmasi</span></summary><div id="assist-fields"></div></details><h2 class="major-title">CAROUSEL</h2>')
 render_tail = "{type:'url',max:2048}));renderPreview();setBusy(busy);"
 eh = sub1(eh, render_tail, "{type:'url',max:2048}));"
   "const assist=$('assist-editor');if(!draft.assistance)draft.assistance={enabled:true};const as=draft.assistance;assist.querySelector(':scope>summary').replaceChildren(el('span','summary-text','Bantuan farmasi'));summaryActions(assist,draft.assistance,[],'assistance','bantuan farmasi',{remove:false,reorder:false});"

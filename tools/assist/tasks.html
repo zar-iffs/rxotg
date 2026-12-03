@@ -30,7 +30,7 @@ a.tel{color:var(--blue);font-weight:650;text-decoration:none}.empty{text-align:c
 <main><div id="msg" class="banner info" hidden role="status"></div><div id="list"></div><details id="donebox" hidden><summary id="donesum"></summary><div id="done"></div></details>
 <p class="meta" style="margin-top:24px">Staf memanggil pesakit melalui QMS seperti biasa. Halaman ini hanya memaparkan permintaan dan status tiket (baca sahaja). Permintaan dipadam secara automatik: selesai selepas 24 jam, semua selepas 7 hari. <a class="tel" href="/editor">Buka Editor</a></p></main></div>
 <script>
-const TYPES={vas:'Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu)',med_enquiry:'Pertanyaan ubat',med_check:'Semakan ubat',med_counsel:'Kaunseling ubat',device_counsel:'Kaunseling peranti ubat',device_check:'Semakan peranti ubat',enquiry:'Pertanyaan am dan lain-lain',other:'Lain-lain'};
+const TYPES={vas:'MyUbat (ambil ubat tanpa menunggu)',med_enquiry:'Pertanyaan ubat',med_check:'Semakan ubat',med_counsel:'Kaunseling ubat',device_counsel:'Kaunseling peranti ubat',device_check:'Semakan peranti ubat',enquiry:'Pertanyaan am dan lain-lain',other:'Lain-lain'};
 const DEV={pen_insulin:'Pen insulin',inhaler:'Inhaler (pam)',other:'Lain-lain',pos:'Ubat Melalui Pos',pandu_lalu:'Farmasi Pandu Lalu',lokar:'Lokar Ubat'};
 const $=id=>document.getElementById(id);let key=null,known=null,soundOn=false,audio=null,queue=null,unseen=0,flashT=null,timer=null,failures=0;
 const LS='rxotg_staff_token';

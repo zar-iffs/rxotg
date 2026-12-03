@@ -2,7 +2,7 @@
 // Used only when the options cannot be fetched; the Worker re-checks every request against the facility's own list.
 const DEVICES = [{ id: 'pen_insulin', label: 'Pen insulin' }, { id: 'inhaler', label: 'Inhaler (pam)' }, { id: 'other', label: 'Lain-lain' }];
 const FALLBACK = [
-  ['vas', 'Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu)', [{ id: 'pos', label: 'Ubat Melalui Pos' }, { id: 'pandu_lalu', label: 'Farmasi Pandu Lalu' }, { id: 'lokar', label: 'Lokar Ubat' }]],
+  ['vas', 'MyUbat (ambil ubat tanpa menunggu)', [{ id: 'pos', label: 'Ubat Melalui Pos' }, { id: 'pandu_lalu', label: 'Farmasi Pandu Lalu' }, { id: 'lokar', label: 'Lokar Ubat' }]],
   ['med_enquiry', 'Pertanyaan ubat'], ['med_check', 'Semakan ubat'], ['device_check', 'Semakan peranti ubat', DEVICES], ['med_counsel', 'Kaunseling ubat'],
   ['device_counsel', 'Kaunseling peranti ubat', DEVICES], ['enquiry', 'Pertanyaan am dan lain-lain']]
   .map(([id, label, subs]) => ({ id, label, enabled: true, subs: subs || [] }));

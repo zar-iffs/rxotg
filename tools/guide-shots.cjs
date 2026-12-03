@@ -4,7 +4,7 @@ const key = fs.readFileSync(process.argv[2], 'utf8').trim(), out = process.argv[
 (async () => {
   const opts = (await (await fetch(B + '/api/link-editor', { headers: { authorization: 'Bearer ' + key } })).json()).content.assistance.options; const o = l => opts.find(x => x.label.startsWith(l));
   const seed = [[{ type: o('Kaunseling peranti').id, sub: o('Kaunseling peranti').subs[1].id, ticket: '2064', name: 'Pn Siti', note: 'Mahu semak cara guna inhaler' }],
-    [{ type: o('Perkhidmatan Nilai').id, sub: o('Perkhidmatan Nilai').subs[1].id, ticket: '2071', name: 'Encik Ramli', note: '' }], [{ type: o('Kaunseling ubat').id, name: 'Pn Mei' }]];
+    [{ type: o('MyUbat').id, sub: o('MyUbat').subs[1].id, ticket: '2071', name: 'Encik Ramli', note: '' }], [{ type: o('Kaunseling ubat').id, name: 'Pn Mei' }]];
   for (const [i, [m]] of seed.entries()) await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.5.' + i + '.1' }, body: JSON.stringify({ consent: true, ...m }) });
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1000, height: 720 } });
   await pg.goto(B + '/tasks'); await pg.fill('#key', key); await pg.click('#lock-form button'); await pg.waitForTimeout(1500);

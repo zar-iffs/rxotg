@@ -1,7 +1,8 @@
  // ---- Patient assistance requests (RxOTG 2.0). Stored in D1, shown only on the key-protected /tasks page. ----
  const ASSIST_LEGACY_SUBS=[{id:'pen_insulin',label:'Pen insulin'},{id:'inhaler',label:'Inhaler (pam)'},{id:'other',label:'Lain-lain'}];
- function assistDefaultOptions(){return [
-  {id:'vas',label:'Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu)',enabled:true,subs:[{id:'pos',label:'Ubat Melalui Pos'},{id:'pandu_lalu',label:'Farmasi Pandu Lalu'},{id:'lokar',label:'Lokar Ubat'}]},
+ const ASSIST_OLD_VAS='Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu)';
+function assistDefaultOptions(){return [
+  {id:'vas',label:'MyUbat (ambil ubat tanpa menunggu)',enabled:true,subs:[{id:'pos',label:'Ubat Melalui Pos'},{id:'pandu_lalu',label:'Farmasi Pandu Lalu'},{id:'lokar',label:'Lokar Ubat'}]},
   {id:'med_enquiry',label:'Pertanyaan ubat',enabled:true,subs:[]},
   {id:'med_check',label:'Semakan ubat',enabled:true,subs:[]},
   {id:'device_check',label:'Semakan peranti ubat',enabled:true,subs:ASSIST_LEGACY_SUBS.map(x=>({...x}))},
@@ -13,7 +14,7 @@
   const bad=()=>{throw Error('Semak pilihan bantuan farmasi: setiap pilihan perlu nama (maksimum 80 aksara), sekurang-kurangnya satu pilihan aktif, maksimum 12 pilihan dan 12 sub-pilihan.');};
   if(v===undefined)return assistDefaultOptions();
   if(!Array.isArray(v)||v.length<1||v.length>12)bad();
-  const label=s=>{if(typeof s!=='string')bad();const t=s.replace(/\s+/g,' ').trim();if(!t||t.length>80||/[\u0000-\u001f\u007f<>]/.test(t))bad();return t;};
+  const label=s=>{if(typeof s!=='string')bad();const t=s.replace(/\s+/g,' ').trim();if(!t||t.length>80||/[\u0000-\u001f\u007f<>]/.test(t))bad();return t===ASSIST_OLD_VAS?'MyUbat (ambil ubat tanpa menunggu)':t;};
   const ids=new Set();const id=(s,set)=>{if(typeof s!=='string'||!/^[a-z0-9_]{1,40}$/.test(s)||set.has(s))bad();set.add(s);return s;};
   const out=v.map(o=>{
    if(!o||typeof o!=='object'||typeof o.enabled!=='boolean')bad();
@@ -153,7 +154,7 @@
     if(request.method!=='GET')return assistFail('Method not allowed',405);
     if(Math.random()<0.1)await assistPurge(env.DB);
     const rows=await env.DB.prepare("SELECT id,ref,created_at,type,device_kind,type_label,sub_label,ticket,name,note,status,handled_by,handled_at,remark FROM rxotg_requests ORDER BY CASE status WHEN 'baru' THEN 0 WHEN 'diurus' THEN 1 ELSE 2 END, created_at ASC LIMIT 200").all();
-    return reply({ok:true,requests:rows.results||[],serverTimeMs:Date.now()});
+    return reply({ok:true,requests:(rows.results||[]).map(r=>r.type_label===ASSIST_OLD_VAS?{...r,type_label:'MyUbat (ambil ubat tanpa menunggu)'}:r),serverTimeMs:Date.now()});
    }
    if(request.method!=='POST')return assistFail('Method not allowed',405);
    const bytes=await readLimited(request,2048);if(!bytes)return assistFail('Data terlalu besar.',413);

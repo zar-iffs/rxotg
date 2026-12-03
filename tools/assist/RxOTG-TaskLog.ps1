@@ -16,7 +16,7 @@ $logDir = Join-Path $Folder 'Logs\Tasks'
 $errFile = Join-Path $logDir 'TaskLog-ralat.txt'
 $myt = [TimeSpan]::FromHours(8)
 $header = @('Rujukan', 'Dibuat (MYT)', 'Pilihan', 'Sub-pilihan', 'Tiket', 'Status', 'Diurus oleh', 'Masa status (MYT)', 'Catatan staf')
-$legacy = @{ vas = 'Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu)'; med_enquiry = 'Pertanyaan ubat'; med_check = 'Semakan ubat'; med_counsel = 'Kaunseling ubat'
+$legacy = @{ vas = 'MyUbat (ambil ubat tanpa menunggu)'; med_enquiry = 'Pertanyaan ubat'; med_check = 'Semakan ubat'; med_counsel = 'Kaunseling ubat'
     device_counsel = 'Kaunseling peranti ubat'; device_check = 'Semakan peranti ubat'; enquiry = 'Pertanyaan am dan lain-lain'; other = 'Lain-lain' }
 $legacySub = @{ pen_insulin = 'Pen insulin'; inhaler = 'Inhaler (pam)'; other = 'Lain-lain' }
 

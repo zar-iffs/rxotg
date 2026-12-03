@@ -18,9 +18,9 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   await dev.locator('.assist-sub').nth(2).locator('button').click(); await ed.waitForTimeout(100);
   const dev2 = rows().nth(5); check('sub-option can be removed', (await dev2.locator('.assist-sub').count()) === 2);
   await dev2.locator('.assist-sub input').nth(0).fill('Insulin'); await dev2.locator('.assist-sub input').nth(1).fill('Inhaler');
-  // VAS gets its own sub-options
+  // MyUbat gets its own sub-options
   const vas = rows().nth(0); await vas.locator(':scope>summary').click();
-  check('VAS has its three default sub-options', (await rows().nth(0).locator('.assist-sub').count()) === 3);
+  check('MyUbat has its three default sub-options', (await rows().nth(0).locator('.assist-sub').count()) === 3);
   await rows().nth(0).locator('.assist-sub input').nth(2).fill('Locker4U');
   // remove "Semakan peranti" (index 4) and "Lain-lain" (index 6 -> now 5), add one new option
   await rows().nth(3).locator('summary .delete-action').click(); await ed.waitForTimeout(100);
@@ -47,13 +47,13 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   { const dp = await b.newPage({ viewport: { width: 1200, height: 900 }, extraHTTPHeaders: {} }); await dp.goto(B + '/'); await dp.waitForTimeout(1200); const dc = dp.locator('.assist-card'); await dc.scrollIntoViewIfNeeded(); await dc.screenshot({ path: out + '/assist-card-desktop.png' }); check('desktop card: pixel medicine-bottle icon, no outline circle', (await dp.locator('.assist-ico svg rect').count()) > 50 && (await dp.locator('.assist-ico').evaluate(e => getComputedStyle(e).backgroundColor)) === 'rgba(0, 0, 0, 0)'); await dp.close(); }
   await btn.click(); await pg.waitForTimeout(300);
   const labels = await pg.locator('#assist-dialog fieldset:first-of-type .assist-opt').allInnerTexts();
-  check('dialog lists the facility options only', labels.join('|') === 'Perkhidmatan Nilai Tambah Farmasi (ambil ubat tanpa menunggu)|Pertanyaan ubat|Semakan ubat|Kaunseling ubat|Kaunseling peranti ubat|Pertanyaan am dan lain-lain|Ubat mata', labels.join('|'));
+  check('dialog lists the facility options only', labels.join('|') === 'MyUbat (ambil ubat tanpa menunggu)|Pertanyaan ubat|Semakan ubat|Kaunseling ubat|Kaunseling peranti ubat|Pertanyaan am dan lain-lain|Ubat mata', labels.join('|'));
   const cl = pg.locator('#assist-dialog .close'); const st = await cl.evaluate(e => { const s = getComputedStyle(e); return { ow: s.outlineWidth, os: s.outlineStyle, bw: s.borderTopWidth, bg: s.backgroundColor, bs: s.boxShadow }; });
   check('close button: no border, no outline, transparent', st.bw === '0px' && (st.os === 'none' || st.ow === '0px') && /rgba\(0, 0, 0, 0\)|transparent/.test(st.bg) && st.bs === 'none', JSON.stringify(st));
   check('dialog opens without focusing the close button', !(await cl.evaluate(e => e === document.activeElement)));
   check('no sub-options shown until an option with them is chosen', await pg.locator('#assist-dialog fieldset').nth(1).isHidden());
-  await pg.locator('#assist-dialog .assist-opt:has-text("Perkhidmatan Nilai")').click(); await pg.waitForTimeout(100);
-  check('VAS shows its three sub-options', (await pg.locator('#assist-dialog fieldset').nth(1).locator('.assist-opt').allInnerTexts()).join() === 'Ubat Melalui Pos,Farmasi Pandu Lalu,Locker4U');
+  await pg.locator('#assist-dialog .assist-opt:has-text("MyUbat")').click(); await pg.waitForTimeout(100);
+  check('MyUbat shows its three sub-options', (await pg.locator('#assist-dialog fieldset').nth(1).locator('.assist-opt').allInnerTexts()).join() === 'Ubat Melalui Pos,Farmasi Pandu Lalu,Locker4U');
   await pg.locator('#assist-dialog .assist-opt:has-text("Kaunseling peranti")').click(); await pg.waitForTimeout(100);
   check('switching option swaps the sub-options', (await pg.locator('#assist-dialog fieldset').nth(1).locator('.assist-opt').allInnerTexts()).join() === 'Insulin,Inhaler');
   await pg.screenshot({ path: out + '/assist-dialog.png' });
@@ -73,7 +73,7 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   await sp.click('#sound'); check('sound button shows active state', (await sp.locator('#sound').getAttribute('aria-pressed')) === 'true' && (await sp.locator('#sound').getAttribute('class')).includes('on'));
   const more = [{ type: 'vas', sub: undefined, ticket: '2071', name: 'Encik Ramli', note: 'Mahu daftar Locker4U' }, { type: 'med_check', name: 'Pn Mei', note: '' }];
   const lst = (await (await fetch(B + '/api/promo-content')).json()).content.assistance.options;
-  for (const [i, m] of more.entries()) { const o = lst.find(z => z.label.startsWith(i ? 'Semakan ubat' : 'Perkhidmatan Nilai')); const body = { consent: true, ...m, type: o.id, sub: o.subs[0] && o.subs[0].id }; await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.6.' + i + '.' + (Date.now() % 250) }, body: JSON.stringify(body) }); }
+  for (const [i, m] of more.entries()) { const o = lst.find(z => z.label.startsWith(i ? 'Semakan ubat' : 'MyUbat')); const body = { consent: true, ...m, type: o.id, sub: o.subs[0] && o.subs[0].id }; await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.6.' + i + '.' + (Date.now() % 250) }, body: JSON.stringify(body) }); }
   await sp.setViewportSize({ width: 1000, height: 800 }); await sp.reload(); await sp.waitForTimeout(1500); await sp.screenshot({ path: out + '/staff-list.png' });
   await sp.fill('#who', 'Aini'); await sp.screenshot({ path: out + '/tasks-desktop.png', clip: { x: 0, y: 0, width: 1000, height: 330 } });
   const tp = await ph.newPage(); tp.on('pageerror', e => errs.push(e.message)); await tp.goto(B + '/tasks'); await tp.fill('#key', key); await tp.click('#lock-form button'); await tp.waitForTimeout(1500);
