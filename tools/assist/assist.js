@@ -50,8 +50,8 @@ function build(OPTIONS) {
     el('label', { class: 'f', for: 'assist-note' }, 'Nota ringkas ', el('small', { text: '(pilihan, maksimum 200 aksara)' })), note,
     el('div', { class: 'assist-hp' }, hp),
     el('p', { class: 'assist-notice', text: NOTICE }),
-    el('label', { class: 'assist-consent' }, consent, el('span', { text: 'Saya bersetuju farmasi menggunakan maklumat ini untuk menghubungi saya.' })), submit);
-  const body = el('div'); body.append(el('h2', { id: 'assist-title', text: 'Minta bantuan farmasi' }), el('p', { class: 'sub', text: 'Staf akan memanggil nombor tiket anda atau menghubungi anda.' }), form);
+    el('label', { class: 'assist-consent' }, consent, el('span', { text: 'Saya bersetuju farmasi menggunakan maklumat ini untuk membantu saya.' })), submit);
+  const body = el('div'); body.append(el('h2', { id: 'assist-title', text: 'Minta bantuan farmasi' }), el('p', { class: 'sub', text: 'Staf akan memanggil nombor tiket atau nama anda.' }), form);
   dlg.append(close, body); document.body.append(dlg);
   let shown = null;
   const syncDevice = () => {
@@ -74,7 +74,7 @@ function build(OPTIONS) {
     try {
       const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: t.value, sub: devSet.hidden ? undefined : dk.value, ticket: tk, name: name.value, note: note.value, consent: true, website: hp.value }) });
       const b = await r.json().catch(() => ({}));
-      if (r.ok && b.ok) { body.replaceChildren(el('div', { class: 'assist-ok' }, el('h2', { text: 'Permintaan diterima' }), el('p', { text: 'Rujukan anda:' }), el('div', { class: 'ref', text: b.ref }), el('p', { text: 'Staf akan memanggil nombor tiket anda atau menghubungi anda. Terus peka dengan panggilan di farmasi.' }), el('button', { class: 'primary-button', type: 'button', text: 'Tutup' }))); body.querySelector('button').onclick = () => dlg.close(); return; }
+      if (r.ok && b.ok) { body.replaceChildren(el('div', { class: 'assist-ok' }, el('h2', { text: 'Permintaan diterima' }), el('p', { text: 'Rujukan anda:' }), el('div', { class: 'ref', text: b.ref }), el('p', { text: 'Staf akan memanggil nombor tiket atau nama anda. Terus peka dengan panggilan di farmasi.' }), el('button', { class: 'primary-button', type: 'button', text: 'Tutup' }))); body.querySelector('button').onclick = () => dlg.close(); return; }
       const field = { type: typeSet, sub: devSet, deviceKind: devSet, ticket, name, note, consent }[b.field];
       fail(b.error || 'Permintaan tidak dapat dihantar. Sila ke kaunter.', field);
     } catch { fail('Tiada sambungan. Sila cuba semula atau ke kaunter.'); }

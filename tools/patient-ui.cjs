@@ -17,6 +17,7 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   await pg.check('input[name=type][value=device_check]'); check('device choice appears for device types', await pg.locator('#assist-dialog fieldset').nth(1).isVisible());
   await submit(); check('device type needs a device', /pilih salah satu/i.test(await pg.textContent('.assist-err')));
   await pg.check('input[name=sub][value=inhaler]'); check('no phone field on the form', (await pg.locator('#assist-phone, input[type=tel]').count()) === 0 && !/nombor telefon \(pilihan\)/i.test(await pg.textContent('#assist-dialog')));
+  check('dialog no longer promises to contact the patient', !/menghubungi/.test(await pg.textContent('#assist-dialog')) && /memanggil nombor tiket atau nama anda/.test(await pg.textContent('#assist-dialog')));
   check('notice tells patients not to enter a phone number', /Jangan masukkan nombor telefon/.test(await pg.textContent('.assist-notice')));
   await pg.fill('#assist-ticket', '12'); await submit(); check('bad ticket is flagged', /4 hingga 6 digit/.test(await pg.textContent('.assist-err')));
   await pg.fill('#assist-ticket', '2064'); await submit(); check('consent is required', /persetujuan/.test(await pg.textContent('.assist-err')));
@@ -25,7 +26,7 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   check('network failure says go to the counter and keeps the form', /kaunter/i.test(await pg.textContent('.assist-err')) && (await pg.inputValue('#assist-name')) === 'Aini');
   await pg.unroute('**/api/request'); await submit(); await pg.waitForTimeout(800);
   const ok = await pg.textContent('.assist-ok'); const ref = (ok.match(/\d{6}-\d{2}/) || [])[0];
-  check('success shows a reference code', !!ref && /Permintaan diterima/.test(ok), ref);
+  check('success shows a reference code', !!ref && /Permintaan diterima/.test(ok) && !/menghubungi/.test(ok) && /memanggil nombor tiket atau nama anda/.test(ok), ref);
   await pg.screenshot({ path: out + '/patient-success.png' });
   const list = await (await fetch(B + '/api/tasks', { headers: { authorization: 'Bearer ' + key } })).json();
   const row = list.requests.find(r => r.ref === ref);

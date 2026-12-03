@@ -20,7 +20,7 @@ The full Malay changelog shipped to clinics is `package/RxOTG-Setup-v2.0/Sistem/
   5. Kaunseling ubat
   6. Kaunseling peranti ubat: Pen insulin, Inhaler (pam), Lain-lain
   7. Pertanyaan am dan lain-lain
-- **No phone number is collected (PDPA).** The field is gone from the form, the notice asks patients not to enter a phone number, the Worker ignores and never stores a phone value (even from an old cached page), and `/tasks` shows no number or call link. Numbers held by earlier 2.0 builds are erased when the new Worker loads. Staff ask for a number in person if needed. The Worker must be redeployed to Cloudflare; the operating folder is unchanged.
+- **No phone number is collected (PDPA).** The field is gone from the form, the notice asks patients not to enter a phone number, the Worker ignores and never stores a phone value (even from an old cached page), and `/tasks` shows no number or call link. Numbers held by earlier 2.0 builds are erased when the new Worker loads. Staff ask for a number in person if needed. The dialog and success screen now say "Staf akan memanggil nombor tiket atau nama anda" instead of promising to contact the patient. The Worker must be redeployed to Cloudflare; the operating folder is unchanged.
 - The reference code is the Malaysian date plus a running number that restarts daily, for example `261202-01`.
 - Data is stored in D1. Finished requests are deleted after 24 hours and all requests after 7 days. Limits: 3 requests per 10 minutes per caller and 40 per day. A honeypot field catches bots.
 
