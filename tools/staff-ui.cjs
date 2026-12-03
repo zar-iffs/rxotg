@@ -34,7 +34,7 @@ const seed = async (body) => (await fetch(B + '/api/request', { method: 'POST', 
   check('badge counts the new requests', (await pg.textContent('#badge')).trim() === '2');
   const card = pg.locator('.card', { hasText: '2064' });
   check('ticket number is shown large with the right type and device', (await card.locator('.n').evaluate(e => parseFloat(getComputedStyle(e).fontSize))) >= 36 && /Semakan peranti/.test(await card.innerText()) && /Pen insulin/.test(await card.innerText()));
-  check('phone is a tap-to-call link', (await card.locator('a.tel').getAttribute('href')) === 'tel:0123456789');
+  check('no phone number or call link is shown, even if an old page sent one', (await pg.locator('#app a[href^="tel:"]').count()) === 0 && !/0123456789|012-3456789/.test(await pg.locator('#app').innerText()));
   await pg.waitForTimeout(5500);
   check('read-only queue status line: being called at counter 1', /Sedang dipanggil di Kaunter 1/.test(await card.innerText()), await card.locator('.qs').textContent());
   await pg.screenshot({ path: out + '/staff-list.png' });

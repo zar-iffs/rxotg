@@ -6,7 +6,7 @@ const FALLBACK = [
   ['med_enquiry', 'Pertanyaan ubat'], ['med_check', 'Semakan ubat'], ['device_check', 'Semakan peranti ubat', DEVICES], ['med_counsel', 'Kaunseling ubat'],
   ['device_counsel', 'Kaunseling peranti ubat', DEVICES], ['enquiry', 'Pertanyaan am dan lain-lain']]
   .map(([id, label, subs]) => ({ id, label, enabled: true, subs: subs || [] }));
-const NOTICE = 'Nama, nombor telefon dan nota anda hanya digunakan oleh farmasi ini untuk menghubungi anda, dan dipadam secara automatik dalam masa 7 hari. Jangan masukkan no. kad pengenalan, diagnosis atau nama ubat.';
+const NOTICE = 'Nama dan nota anda hanya digunakan oleh farmasi ini untuk membantu anda, dan dipadam secara automatik dalam masa 7 hari. Jangan masukkan nombor telefon, no. kad pengenalan, diagnosis atau nama ubat.';
 const css = `.assist-card{position:relative;margin:16px 0;padding:22px 20px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;overflow:hidden;border:1px solid #c9dcea;background:linear-gradient(160deg,#e4f1fa 0%,#f7fbfe 55%,#fff 100%);box-shadow:0 10px 30px #15547922}
 .assist-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#155479,#2f8bc0)}
 .assist-ico{display:flex;align-items:center;justify-content:center;margin:6px 0 4px}.assist-ico svg{display:block;width:76px;height:76px}.assist-ico svg{width:28px;height:28px}
@@ -40,7 +40,6 @@ function build(OPTIONS) {
   const devSet = el('fieldset', { hidden: '' });
   const ticket = el('input', { type: 'text', inputmode: 'numeric', maxlength: '6', autocomplete: 'off', id: 'assist-ticket', placeholder: 'Contoh: 2064' });
   const name = el('input', { type: 'text', maxlength: '40', autocomplete: 'given-name', id: 'assist-name', placeholder: 'Nama untuk dipanggil' });
-  const phone = el('input', { type: 'tel', maxlength: '20', autocomplete: 'tel', id: 'assist-phone', placeholder: 'Jika mahu dihubungi semula' });
   const note = el('textarea', { maxlength: '200', id: 'assist-note', placeholder: 'Cth: Mahu semak cara guna inhaler' });
   const hp = el('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
   const consent = el('input', { type: 'checkbox', id: 'assist-consent' });
@@ -48,7 +47,6 @@ function build(OPTIONS) {
   form.append(err, typeSet, devSet,
     el('label', { class: 'f', for: 'assist-ticket' }, 'Nombor tiket ', el('small', { text: '(jika ada)' })), ticket,
     el('label', { class: 'f', for: 'assist-name' }, 'Nama ', el('small', { text: '(pilihan)' })), name,
-    el('label', { class: 'f', for: 'assist-phone' }, 'Nombor telefon ', el('small', { text: '(pilihan)' })), phone,
     el('label', { class: 'f', for: 'assist-note' }, 'Nota ringkas ', el('small', { text: '(pilihan, maksimum 200 aksara)' })), note,
     el('div', { class: 'assist-hp' }, hp),
     el('p', { class: 'assist-notice', text: NOTICE }),
@@ -71,14 +69,13 @@ function build(OPTIONS) {
     if (!t) return fail('Pilih jenis bantuan.', typeSet);
     if (!devSet.hidden && !dk) return fail('Sila pilih salah satu.', devSet);
     const tk = ticket.value.trim(); if (tk && !/^\d{4,6}$/.test(tk)) return fail('Nombor tiket mesti 4 hingga 6 digit.', ticket);
-    const ph = phone.value.replace(/[\s-]/g, ''); if (ph && !/^\+?\d{7,14}$/.test(ph)) return fail('Semak nombor telefon anda.', phone);
     if (!consent.checked) return fail('Sila tanda persetujuan untuk meneruskan.', consent);
     submit.disabled = true; submit.textContent = 'Menghantar…';
     try {
-      const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: t.value, sub: devSet.hidden ? undefined : dk.value, ticket: tk, name: name.value, phone: phone.value, note: note.value, consent: true, website: hp.value }) });
+      const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: t.value, sub: devSet.hidden ? undefined : dk.value, ticket: tk, name: name.value, note: note.value, consent: true, website: hp.value }) });
       const b = await r.json().catch(() => ({}));
       if (r.ok && b.ok) { body.replaceChildren(el('div', { class: 'assist-ok' }, el('h2', { text: 'Permintaan diterima' }), el('p', { text: 'Rujukan anda:' }), el('div', { class: 'ref', text: b.ref }), el('p', { text: 'Staf akan memanggil nombor tiket anda atau menghubungi anda. Terus peka dengan panggilan di farmasi.' }), el('button', { class: 'primary-button', type: 'button', text: 'Tutup' }))); body.querySelector('button').onclick = () => dlg.close(); return; }
-      const field = { type: typeSet, sub: devSet, deviceKind: devSet, ticket, name, phone, note, consent }[b.field];
+      const field = { type: typeSet, sub: devSet, deviceKind: devSet, ticket, name, note, consent }[b.field];
       fail(b.error || 'Permintaan tidak dapat dihantar. Sila ke kaunter.', field);
     } catch { fail('Tiada sambungan. Sila cuba semula atau ke kaunter.'); }
     submit.disabled = false; submit.textContent = 'Hantar permintaan';

@@ -23,5 +23,5 @@ Hanya 4 minggu terkini disimpan; fail lebih lama dipadam sendiri.
 Portal menyimpan permintaan selesai 24 jam, jadi log tidak tertinggal apa-apa selagi PC dihidupkan sekurang-kurangnya sekali sehari.
 
 Kandungan: rujukan, masa dibuat, pilihan, sub-pilihan, nombor tiket, status, staf, masa status dan catatan staf.
-Nama pesakit, nombor telefon dan nota pesakit TIDAK disimpan, kerana pesakit dimaklumkan maklumat itu dipadam dalam 7 hari.
+Nama pesakit dan nota pesakit TIDAK disimpan, kerana pesakit dimaklumkan maklumat itu dipadam dalam 7 hari.
 Ralat dicatat dalam Logs\Tasks\TaskLog-ralat.txt (tanpa key).

@@ -19,7 +19,7 @@ QMS (Edge, read only) --> Bridge --> Controller --> Uploader --HTTPS--> Cloudfla
 | Setup wizard (`package/.../Setup-RxOTG.ps1`) | Windows PowerShell 5.1 | 4-step wizard. It creates the operating folder, the shortcut, the Worker file and the QR poster. |
 | Bridge, Controller, Uploader, Launcher (`package/.../Sistem/Baseline`) | Windows PowerShell 5.1 | Read the QMS screen through Edge, detect calls and upload them. **The calling logic is frozen; see [docs/SCOPE.md](docs/SCOPE.md).** |
 | Cloudflare Worker (`tools/assist/`, shipped as `package/.../Baseline/RxOTG-Worker.js`) | Cloudflare Workers (free plan) + D1 | Patient portal, `/editor`, `/tasks`, assistance requests, ticket hint. |
-| Weekly task log (`package/.../Sistem/Tambahan`) | Windows PowerShell 5.1 | Separate tool. Setup copies it into the operating folder, and the "Cipta pintasan desktop" step installs a Windows Startup shortcut, so it runs hidden every 30 minutes with no extra launcher. The `.bat` files in `Tambahan` are only a fallback for older folders. Saves `/tasks` history to `Logs\Tasks` as one CSV per week and keeps 4 weeks. No patient name, phone or note. |
+| Weekly task log (`package/.../Sistem/Tambahan`) | Windows PowerShell 5.1 | Separate tool. Setup copies it into the operating folder, and the "Cipta pintasan desktop" step installs a Windows Startup shortcut, so it runs hidden every 30 minutes with no extra launcher. The `.bat` files in `Tambahan` are only a fallback for older folders. Saves `/tasks` history to `Logs\Tasks` as one CSV per week and keeps 4 weeks. No patient name or note. |
 | Guides (`guides/`) | Python + ReportLab | Builds the two PDF guides shipped in the ZIP. |
 
 ## Requirements

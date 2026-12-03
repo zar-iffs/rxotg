@@ -16,8 +16,9 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   await submit(); check('empty form asks for the type first', /Pilih jenis bantuan/.test(await pg.textContent('.assist-err')));
   await pg.check('input[name=type][value=device_check]'); check('device choice appears for device types', await pg.locator('#assist-dialog fieldset').nth(1).isVisible());
   await submit(); check('device type needs a device', /pilih salah satu/i.test(await pg.textContent('.assist-err')));
-  await pg.check('input[name=sub][value=inhaler]'); await pg.fill('#assist-phone', 'abc'); await submit(); check('bad phone is flagged', /telefon/.test(await pg.textContent('.assist-err')));
-  await pg.fill('#assist-phone', '012-345 6789'); await pg.fill('#assist-ticket', '12'); await submit(); check('bad ticket is flagged', /4 hingga 6 digit/.test(await pg.textContent('.assist-err')));
+  await pg.check('input[name=sub][value=inhaler]'); check('no phone field on the form', (await pg.locator('#assist-phone, input[type=tel]').count()) === 0 && !/nombor telefon \(pilihan\)/i.test(await pg.textContent('#assist-dialog')));
+  check('notice tells patients not to enter a phone number', /Jangan masukkan nombor telefon/.test(await pg.textContent('.assist-notice')));
+  await pg.fill('#assist-ticket', '12'); await submit(); check('bad ticket is flagged', /4 hingga 6 digit/.test(await pg.textContent('.assist-err')));
   await pg.fill('#assist-ticket', '2064'); await submit(); check('consent is required', /persetujuan/.test(await pg.textContent('.assist-err')));
   await pg.fill('#assist-name', 'Aini'); await pg.fill('#assist-note', 'Cara guna inhaler'); await pg.screenshot({ path: out + '/patient-dialog.png' });
   await pg.route('**/api/request', r => r.abort()); await pg.check('#assist-consent'); await submit(); await pg.waitForTimeout(400);
@@ -28,7 +29,7 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   await pg.screenshot({ path: out + '/patient-success.png' });
   const list = await (await fetch(B + '/api/tasks', { headers: { authorization: 'Bearer ' + key } })).json();
   const row = list.requests.find(r => r.ref === ref);
-  check('staff list has exactly what the patient entered', row && row.type === 'device_check' && row.device_kind === 'inhaler' && row.ticket === '2064' && row.name === 'Aini' && row.phone === '0123456789' && row.note === 'Cara guna inhaler' && row.status === 'baru');
+  check('staff list has exactly what the patient entered', row && row.type === 'device_check' && row.device_kind === 'inhaler' && row.ticket === '2064' && row.name === 'Aini' && !row.phone && row.note === 'Cara guna inhaler' && row.status === 'baru');
   await pg.click('.assist-ok button'); await pg.waitForTimeout(200); check('Tutup closes the dialog', !(await pg.isVisible('#assist-dialog')));
   await pg.click('#assist-open'); await pg.waitForTimeout(200); check('re-opening starts with a clean form', (await pg.inputValue('#assist-name')) === '' && (await pg.locator('input[name=type]:checked').count()) === 0);
   for (let i = 0; i < 3; i++) { await pg.check('input[name=type][value=enquiry]'); await pg.check('#assist-consent'); await submit(); await pg.waitForTimeout(600); if (await pg.isVisible('.assist-ok button')) { await pg.click('.assist-ok button'); await pg.click('#assist-open'); await pg.waitForTimeout(200); } }

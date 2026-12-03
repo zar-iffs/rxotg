@@ -75,7 +75,6 @@ function card(r){const c=el('article','card'+(r.status==='baru'?' new':''));cons
  const b=el('div');b.append(el('div','type',(r.type_label||TYPES[r.type]||r.type)+((r.sub_label||r.device_kind)?' – '+(r.sub_label||DEV[r.device_kind]||r.device_kind):'')));
  const who=[r.name||'Tanpa nama',age(r.created_at),'Rujukan '+r.ref].join(' · ');b.append(el('div','meta',who));if(r.note)b.append(el('div','note',r.note));
  const row=el('div','row');const p=el('span','pill '+r.status,{baru:'BAHARU',diurus:'DIURUS',selesai:'SELESAI'}[r.status]);row.append(p);if(r.handled_by)row.append(el('span','meta','oleh '+r.handled_by));
- if(r.phone){const a=el('a','tel',r.phone);a.href='tel:'+r.phone;row.append(a);const cp=el('button','', 'Salin');cp.type='button';cp.onclick=()=>{try{navigator.clipboard.writeText(r.phone);cp.textContent='Disalin';}catch{}};row.append(cp);}
  let rin=null;if(r.status==='diurus'){rin=el('input','remark');rin.type='text';rin.maxLength=200;rin.placeholder='Catatan ringkas (pilihan)';rin.setAttribute('aria-label','Catatan ringkas sebelum Selesai');rin.dataset.rid=r.id;rin.value=remarks[r.id]??r.remark??'';rin.oninput=()=>{remarks[r.id]=rin.value;};}
  const mk=(t,s,cls)=>{const x=el('button',cls||'',t);x.type='button';x.onclick=()=>act(r.id,s,s==='selesai'&&rin?rin.value.trim():'');row.append(x);};
  if(r.status==='baru')mk('Ambil','diurus','primary');if(r.status==='diurus')mk('Selesai','selesai','primary');if(r.status!=='baru')mk(r.status==='selesai'?'Buka semula':'Lepaskan','baru');

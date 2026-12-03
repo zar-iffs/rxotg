@@ -39,6 +39,7 @@
    catch{await db.prepare('ALTER TABLE rxotg_requests ADD COLUMN type_label TEXT').run();await db.prepare('ALTER TABLE rxotg_requests ADD COLUMN sub_label TEXT').run();}
    try{await db.prepare('SELECT remark FROM rxotg_requests LIMIT 1').first();}
    catch{await db.prepare('ALTER TABLE rxotg_requests ADD COLUMN remark TEXT').run();}
+   await db.prepare('UPDATE rxotg_requests SET phone=NULL WHERE phone IS NOT NULL').run(); // 2.0 builds that collected phone numbers: erase any still held
    assistCols.add(db);
   }
  }
@@ -59,7 +60,7 @@
   const subIn=b.sub===undefined?b.deviceKind:b.sub; // deviceKind is the 2.0 name for the same field
   const ticket=assistClean(b.ticket,6);if(ticket===null||(ticket&&(!/^\d{4,6}$/.test(ticket)||(config.ticketSeries?.length>0&&!config.ticketSeries.some(s=>+ticket>=s.min&&+ticket<=s.max)))))return assistFail('Semak nombor tiket anda.',400,'ticket');
   const name=assistClean(b.name,40);if(name===null)return assistFail('Nama terlalu panjang (maksimum 40 aksara).',400,'name');
-  const phoneRaw=assistClean(b.phone,20);const phone=phoneRaw===null?null:phoneRaw.replace(/[\s-]/g,'');if(phone===null||(phone&&!/^\+?\d{7,14}$/.test(phone)))return assistFail('Semak nombor telefon anda.',400,'phone');
+  // PDPA: no phone number is collected. A phone value from an old cached page is ignored and never stored.
   const note=assistClean(b.note,200);if(note===null)return assistFail('Nota terlalu panjang (maksimum 200 aksara).',400,'note');
   try{
    await assistInit(env.DB);
@@ -82,7 +83,7 @@
    const day=assistDay(nowMs);await env.DB.prepare('DELETE FROM rxotg_request_seq WHERE day<>?1').bind(day).run();
    const seq=await env.DB.prepare('INSERT INTO rxotg_request_seq (day,n) VALUES (?1,1) ON CONFLICT(day) DO UPDATE SET n=n+1 RETURNING n').bind(day).first();
    const ref=day+'-'+String(seq.n).padStart(2,'0');
-   await env.DB.prepare('INSERT INTO rxotg_requests (id,ref,created_at,type,device_kind,ticket,name,phone,note,status,type_label,sub_label) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,\'baru\',?10,?11)').bind(crypto.randomUUID(),ref,new Date(nowMs).toISOString(),opt.id,sub?sub.id:null,ticket||null,name||null,phone||null,note||null,opt.label,sub?sub.label:null).run();
+   await env.DB.prepare('INSERT INTO rxotg_requests (id,ref,created_at,type,device_kind,ticket,name,note,status,type_label,sub_label) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,\'baru\',?9,?10)').bind(crypto.randomUUID(),ref,new Date(nowMs).toISOString(),opt.id,sub?sub.id:null,ticket||null,name||null,note||null,opt.label,sub?sub.label:null).run();
    return reply({ok:true,ref});
   }catch{return assistFail('Permintaan tidak dapat dihantar sekarang. Sila ke kaunter.',503);}
  }
@@ -151,7 +152,7 @@
    if(path==='/api/tasks'){
     if(request.method!=='GET')return assistFail('Method not allowed',405);
     if(Math.random()<0.1)await assistPurge(env.DB);
-    const rows=await env.DB.prepare("SELECT id,ref,created_at,type,device_kind,type_label,sub_label,ticket,name,phone,note,status,handled_by,handled_at,remark FROM rxotg_requests ORDER BY CASE status WHEN 'baru' THEN 0 WHEN 'diurus' THEN 1 ELSE 2 END, created_at ASC LIMIT 200").all();
+    const rows=await env.DB.prepare("SELECT id,ref,created_at,type,device_kind,type_label,sub_label,ticket,name,note,status,handled_by,handled_at,remark FROM rxotg_requests ORDER BY CASE status WHEN 'baru' THEN 0 WHEN 'diurus' THEN 1 ELSE 2 END, created_at ASC LIMIT 200").all();
     return reply({ok:true,requests:rows.results||[],serverTimeMs:Date.now()});
    }
    if(request.method!=='POST')return assistFail('Method not allowed',405);

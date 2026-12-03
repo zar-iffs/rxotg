@@ -8,6 +8,7 @@ const out = process.argv[2]; fs.mkdirSync(out, { recursive: true }); const B = '
   await pg.click('#assist-open'); await pg.waitForTimeout(400);
   await pg.check('input[name=type][value=vas]'); await pg.waitForTimeout(200);
   await pg.locator('#assist-dialog').screenshot({ path: out + '/Bantuan-dialog-pilihan.png' });
+  await pg.locator('#assist-name').scrollIntoViewIfNeeded(); await pg.waitForTimeout(200); await pg.locator('#assist-dialog').screenshot({ path: out + '/Bantuan-dialog-tanpa-telefon.png' });
   await pg.check('input[name=sub][value=lokar]'); await pg.fill('#assist-ticket', '2064'); await pg.check('#assist-consent');
   await pg.click('#assist-dialog button[type=submit]'); await pg.waitForTimeout(1000);
   await pg.screenshot({ path: out + '/Bantuan-rujukan-tarikh.png' });

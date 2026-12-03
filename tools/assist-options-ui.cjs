@@ -71,7 +71,7 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   check('name field, sound and lock share one row and height', wy === sy && sy === ly && wh === sh && sh === lh && wh === 42, [wy, sy, ly, wh, sh, lh].join());
   check('sound and lock are icon-only with tooltips', (await sp.locator('#sound svg').count()) === 1 && (await sp.locator('#lockbtn svg').count()) === 1 && !(await sp.locator('#sound').innerText()).trim() && !!(await sp.getAttribute('#sound', 'title')) && !!(await sp.getAttribute('#lockbtn', 'title')));
   await sp.click('#sound'); check('sound button shows active state', (await sp.locator('#sound').getAttribute('aria-pressed')) === 'true' && (await sp.locator('#sound').getAttribute('class')).includes('on'));
-  const more = [{ type: 'vas', sub: undefined, ticket: '2071', name: 'Encik Ramli', note: 'Mahu daftar Locker4U' }, { type: 'med_check', name: 'Pn Mei', phone: '0198887766', note: '' }];
+  const more = [{ type: 'vas', sub: undefined, ticket: '2071', name: 'Encik Ramli', note: 'Mahu daftar Locker4U' }, { type: 'med_check', name: 'Pn Mei', note: '' }];
   const lst = (await (await fetch(B + '/api/promo-content')).json()).content.assistance.options;
   for (const [i, m] of more.entries()) { const o = lst.find(z => z.label.startsWith(i ? 'Semakan ubat' : 'Perkhidmatan Nilai')); const body = { consent: true, ...m, type: o.id, sub: o.subs[0] && o.subs[0].id }; await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.6.' + i + '.' + (Date.now() % 250) }, body: JSON.stringify(body) }); }
   await sp.setViewportSize({ width: 1000, height: 800 }); await sp.reload(); await sp.waitForTimeout(1500); await sp.screenshot({ path: out + '/staff-list.png' });

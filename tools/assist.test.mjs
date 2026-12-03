@@ -16,7 +16,7 @@ const rows = e => { try { return e.DB.db.prepare('SELECT * FROM rxotg_requests')
 test('valid request is stored and a reference code is returned', async () => {
   const e = env(); const r = await submit(e, good());
   assert.equal(r.status, 200); assert.equal(r.body.ok, true); assert.match(r.body.ref, /^\d{6}-01$/); assert.equal(r.body.ref.slice(0, 6), new Date(Date.now() + 8 * 3600000).toISOString().slice(2, 10).replace(/-/g, ''));
-  const [row] = rows(e); assert.equal(row.type, 'med_check'); assert.equal(row.ticket, '2064'); assert.equal(row.phone, '0123456789'); assert.equal(row.status, 'baru'); assert.equal(row.ref, r.body.ref);
+  const [row] = rows(e); assert.equal(row.type, 'med_check'); assert.equal(row.ticket, '2064'); assert.equal(row.phone, null); assert.ok(!JSON.stringify(row).includes('0123456789')); assert.equal(row.status, 'baru'); assert.equal(row.ref, r.body.ref);
 });
 test('only type and consent are required', async () => {
   const e = env(); const r = await submit(e, { type: 'enquiry', consent: true });
@@ -36,8 +36,8 @@ test('device types need a device kind; other types ignore it', async () => {
   assert.equal((await submit(e, good({ type: 'enquiry', deviceKind: 'inhaler' }), 'd')).status, 200);
   const r = rows(e); assert.equal(r.find(x => x.type === 'enquiry').device_kind, null); assert.equal(r.find(x => x.type === 'device_check').device_kind, 'inhaler');
 });
-test('field limits: ticket shape, name 40, phone digits, note 200, control characters flattened', async () => {
-  const e = env(); const bad = [['ticket', '12'], ['ticket', '12ab'], ['ticket', '1234567'], ['name', 'x'.repeat(41)], ['phone', 'abc'], ['phone', '12345'], ['note', 'x'.repeat(201)], ['name', { a: 1 }], ['note', 5]];
+test('field limits: ticket shape, name 40, note 200, control characters flattened', async () => {
+  const e = env(); const bad = [['ticket', '12'], ['ticket', '12ab'], ['ticket', '1234567'], ['name', 'x'.repeat(41)], ['note', 'x'.repeat(201)], ['name', { a: 1 }], ['note', 5]];
   let i = 0; for (const [f, v] of bad) { const r = await submit(e, good({ [f]: v }), 'ip' + i++); assert.equal(r.status, 400, f + '=' + JSON.stringify(v)); assert.equal(r.body.field, f); }
   assert.equal((await submit(e, good({ note: 'baris1\n\tbaris2\u0000', name: ' Aini  Binti ' }), 'z')).status, 200);
   const row = rows(e)[0]; assert.equal(row.note, 'baris1 baris2'); assert.equal(row.name, 'Aini Binti');
@@ -219,6 +219,22 @@ test('a 2.0 database made before options existed gets the label columns added an
 test('content saved by the 2.0 editor before options existed still shows the default list', async () => {
   const e = env(); const p = await put(e, { enabled: true }); assert.equal(p.status, 200); assert.equal(p.body.content.assistance.options.length, 7);
   assert.equal((await submit(e, good({ type: 'device_check', deviceKind: 'inhaler' }), 'z1')).status, 200);
+});
+
+// ---- PDPA: no phone number is collected ----
+test('a phone value from an old cached page is ignored: accepted, never stored, never returned', async () => {
+  const e = env();
+  for (const [i, ph] of ['012-345 6789', 'abc', '12', 'x'.repeat(500)].entries()) assert.equal((await submit(e, good({ phone: ph, name: 'Tanpa Telefon' }), 'p' + i)).status, 200);
+  assert.ok(rows(e).every(r => r.phone === null));
+  const t = await staff(e, '/api/tasks'); assert.equal(t.status, 200); assert.ok(!/phone|0123456789|345 6789/.test(t.text)); assert.ok(t.body.requests.every(r => !('phone' in r)));
+});
+test('numbers already held by an earlier 2.0 build are erased and never shown on /tasks', async () => {
+  const e = env();
+  e.DB.db.exec("CREATE TABLE rxotg_requests (id TEXT PRIMARY KEY,ref TEXT NOT NULL,created_at TEXT NOT NULL,type TEXT NOT NULL,device_kind TEXT,ticket TEXT,name TEXT,phone TEXT,note TEXT,status TEXT NOT NULL DEFAULT 'baru',handled_by TEXT,handled_at TEXT)");
+  e.DB.db.exec("INSERT INTO rxotg_requests (id,ref,created_at,type,name,phone,status) VALUES ('old1','OLD1',datetime('now'),'enquiry','Pn Lama','0123456789','baru')");
+  const t = await staff(e, '/api/tasks'); assert.equal(t.status, 200);
+  assert.equal(t.body.requests.length, 1); assert.equal(t.body.requests[0].name, 'Pn Lama'); assert.ok(!/0123456789|phone/.test(t.text));
+  assert.equal(rows(e)[0].phone, null);
 });
 
 // ---- staff PIN + remembered device ----

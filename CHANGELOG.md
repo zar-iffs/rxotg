@@ -20,6 +20,7 @@ The full Malay changelog shipped to clinics is `package/RxOTG-Setup-v2.0/Sistem/
   5. Kaunseling ubat
   6. Kaunseling peranti ubat: Pen insulin, Inhaler (pam), Lain-lain
   7. Pertanyaan am dan lain-lain
+- **No phone number is collected (PDPA).** The field is gone from the form, the notice asks patients not to enter a phone number, the Worker ignores and never stores a phone value (even from an old cached page), and `/tasks` shows no number or call link. Numbers held by earlier 2.0 builds are erased when the new Worker loads. Staff ask for a number in person if needed. The Worker must be redeployed to Cloudflare; the operating folder is unchanged.
 - The reference code is the Malaysian date plus a running number that restarts daily, for example `261202-01`.
 - Data is stored in D1. Finished requests are deleted after 24 hours and all requests after 7 days. Limits: 3 requests per 10 minutes per caller and 40 per day. A honeypot field catches bots.
 
@@ -36,7 +37,7 @@ The full Malay changelog shipped to clinics is `package/RxOTG-Setup-v2.0/Sistem/
 
 ### Weekly task log (optional, separate tool)
 - `Sistem/Tambahan/RxOTG-TaskLog.ps1` saves `/tasks` history to `Logs\Tasks\Tugasan-minggu-YYYY-MM-DD.csv` and keeps the newest 4 weeks.
-- It never writes patient names, phone numbers or patient notes.
+- It never writes patient names or patient notes.
 - Setup copies it into the operating folder, and "Cipta pintasan desktop" (`Cipta Shortcut Desktop.bat`) also installs a Windows Startup shortcut. The log then starts hidden at every login and checks every 30 minutes, even if RxOTG is closed or force-closed. With no requests it writes nothing. Staff never open an extra launcher. `Pasang-`/`Buang-Log-Tugasan-Automatik.bat` stay in `Tambahan` as a fallback for older folders.
 
 ### Accepted audit fixes
