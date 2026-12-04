@@ -3,7 +3,7 @@
 # Start-RxOTG-Controller.bat manages QMS Monitor > Bridge > Uploader > Portal.
 
 $ConfigFile = Join-Path $PSScriptRoot 'RxOTG-Uploader.config.json'
-$RxOTGUploaderVersion = '1.13'
+$RxOTGUploaderVersion = '2.0'
 $LocalStatusUrl = 'http://127.0.0.1:8080/status'
 
 if (-not (Test-Path $ConfigFile)) {
@@ -189,7 +189,7 @@ while ($true) {
             exit 3
         }
         elseif ($code -eq 'INSTANCE_RETIRED') { Set-UploadState 'retired'; Write-Host 'Sesi penghantaran ini telah tamat. Tekan Q dan buka semula RxOTG selepas PC lain berhenti.'; exit 3 }
-        elseif ($code -eq 'UPGRADE_REQUIRED') { Set-UploadState 'upgrade'; Write-Host 'Kemas kini kod Worker v1.13.'; exit 4 }
+        elseif ($code -eq 'UPGRADE_REQUIRED') { Set-UploadState 'upgrade'; Write-Host 'Kemas kini kod Worker v2.0.'; exit 4 }
         elseif ($code -eq 'CLOCK_SKEW') {
             # skewSeconds also includes the snapshot's age, so judge the PC
             # clock against the Worker's own time before blaming it.

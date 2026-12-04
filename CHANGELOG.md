@@ -27,6 +27,8 @@ The full Malay changelog shipped to clinics is `package/RxOTG-Setup-v2.0/Sistem/
 - **Editor order matches the portal.** `/editor` now lists BANTUAN FARMASI first (a main section), then CAROUSEL, PAUTAN and Maklum balas, the same order patients see.
 - **MyUbat.** The first option is now "MyUbat (ambil ubat tanpa menunggu)" (was "Perkhidmatan Nilai Tambah Farmasi"). The id `vas` and the sub-options are unchanged; a saved list or request still carrying the old wording is shown as MyUbat.
 
+- **Build 2.0 everywhere.** The internal build number is now 2.0 in the Worker, Controller, Uploader, Setup and `RxOTG-Release.json` (was 1.13). Version value and messages only, no logic change. Deploy the Worker and the PC package together.
+
 ### Staff page `/tasks`
 - Lists requests with ticket status read from the QMS feed (read only, no calling from the page).
 - Ambil, Selesai, Lepaskan and Buka semula buttons, with an optional staff remark before Selesai.

@@ -60,7 +60,7 @@ These are simulations. Before rollout, check on a real pharmacy PC: Edge and QMS
 
 ## Versions
 
-The product name is **RxOTG 2.0**. The internal compatibility build is `1.13`, and the release marker is `v2.0`. See [CHANGELOG.md](CHANGELOG.md).
+The product name is **RxOTG 2.0**. Both the build number and the release marker are 2.0 (`build` `2.0`, `release` `v2.0` in `/health`). The Worker and the PC package must be deployed together: a 2.0 Controller refuses an older Worker, and an older Controller refuses a 2.0 Worker. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 

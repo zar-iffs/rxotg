@@ -67,7 +67,7 @@ export function mockSnapshot(now=Date.now()) {
 
 // Cloudflare Worker; uses the existing D1 binding DB and secret UPDATE_KEY.
 
-export const RXOTG_WORKER_BUILD = '1.13';
+export const RXOTG_WORKER_BUILD = '2.0';
 export const RXOTG_RELEASE = 'v2.0';
 export function makeWorker(assets, config) {
  const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});

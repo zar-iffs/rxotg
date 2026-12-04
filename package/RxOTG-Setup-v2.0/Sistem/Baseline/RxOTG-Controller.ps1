@@ -44,8 +44,8 @@ function Test-OwnerBeforeStart {
     try {
         $cfg=Get-Content -LiteralPath $UploaderConfig -Raw -Encoding UTF8 | ConvertFrom-Json
         $r=Invoke-RestMethod -Uri ([Uri]::new([Uri]$cfg.uploadUrl,'/api/owner')) -Headers @{Authorization='Bearer '+$cfg.secret} -TimeoutSec 6
-    } catch { throw 'Pemilikan portal belum dapat disemak. Semak sambungan, key dan kod Worker v1.13.' }
-    if (-not $r.ok -or $r.build -ne '1.13') { throw 'Deploy kod Worker v1.13 sebelum menjalankan RxOTG.' }
+    } catch { throw 'Pemilikan portal belum dapat disemak. Semak sambungan, key dan kod Worker v2.0.' }
+    if (-not $r.ok -or $r.build -ne '2.0') { throw 'Deploy kod Worker v2.0 sebelum menjalankan RxOTG.' }
     # v2.0: the Worker rejects snapshots from a PC clock more than 30 s fast
     # or 90 s slow. Stop here with a clear instruction instead of failing later.
     if ($null -ne $r.serverTimeMs) {
@@ -914,7 +914,7 @@ try {
             $script:LastControllerMessage=switch($script:BlockedReason){
                 'busy' {'RxOTG sedang aktif pada PC lain. Hentikan PC tersebut, tekan Q di sini dan buka semula.'}
                 'retired' {'Sesi ini telah tamat. Tekan Q dan buka semula RxOTG selepas PC lain berhenti.'}
-                'upgrade' {'Versi penghantaran tidak sepadan. Tekan Q dan semak pakej serta kod Worker v1.13.'}
+                'upgrade' {'Versi penghantaran tidak sepadan. Tekan Q dan semak pakej serta kod Worker v2.0.'}
                 default {'Penghantaran belum disahkan. Tekan Q dan semak sambungan.'}
             }
         }

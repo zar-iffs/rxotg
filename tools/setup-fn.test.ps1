@@ -47,7 +47,7 @@ $mjs = Join-Path $Work 'upgrade-worker.mjs'; Copy-Item $workerTxt $mjs -Force
 # R6 Setup must refuse a portal still on R5 code
 Microsoft.PowerShell.Utility\Invoke-RestMethod ("http://127.0.0.1:8799/worker?file=" + [uri]::EscapeDataString((Join-Path $Tools 'worker-r5.mjs'))) | Out-Null
 $t = Test-PortalOnline 'https://portal.test/' 'Farmasi KK Ujian Lama' $Key ''
-Check 'R6 Setup refuses a portal still running R5 Worker code' ((-not $t.Ok) -and $t.Message -match 'kod Worker lama') $t.Message
+Check 'R6 Setup refuses a portal still running R5 Worker code' ((-not $t.Ok) -and $t.Message -match 'Deploy kod Worker RxOTG 2\.0') $t.Message
 Microsoft.PowerShell.Utility\Invoke-RestMethod ("http://127.0.0.1:8799/worker?file=" + [uri]::EscapeDataString($mjs)) | Out-Null
 $t = Test-PortalOnline 'https://portal.test/' 'Farmasi KK Ujian Lama' $Key ''
 Check 'portal check passes once the generated R6 Worker is deployed' $t.Ok $t.Message
