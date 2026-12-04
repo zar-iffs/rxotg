@@ -29,6 +29,8 @@ The full Malay changelog shipped to clinics is `package/RxOTG-Setup-v2.0/Sistem/
 
 - **Build 2.0 everywhere.** The internal build number is now 2.0 in the Worker, Controller, Uploader, Setup and `RxOTG-Release.json` (was 1.13). Version value and messages only, no logic change. Deploy the Worker and the PC package together.
 
+- **Release file name.** ZIPs are named `RxOTG-Full-Setup-v2.0-bN-YYYYMMDD.zip` (version, revision counter, build date); the counter goes up on every rebuild. This build is `RxOTG-Full-Setup-v2.0-b2-20261204.zip` (b2). It replaces the old `RxOTG-Full-Setup-v2.0-20261126.zip`.
+
 ### Staff page `/tasks`
 - Lists requests with ticket status read from the QMS feed (read only, no calling from the page).
 - Ambil, Selesai, Lepaskan and Buka semula buttons, with an optional staff remark before Selesai.
