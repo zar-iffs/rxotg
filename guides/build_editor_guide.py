@@ -55,12 +55,12 @@ def story_fn(story, add_section):
     add_section('editor')
     steps = [
         'Tambah /editor pada URL portal dalam pelayar. Salin key aktif melalui Kod &amp; Key Portal RxOTG dan klik Sambung portal.',
-        'Klik tajuk kad untuk buka/tutup. Gunakan + Carousel, + Bahagian pautan dan + Pautan mengikut kandungan yang diperlukan.',
+        'Klik tajuk kad untuk buka/tutup. Gunakan + Carousel dan + Bahagian pautan (di tajuk CAROUSEL dan PAUTAN) serta + Pautan mengikut kandungan yang diperlukan.',
         'Ubah tajuk, pautan HTTPS dan pilihan ikon. Untuk carousel, tampal URL video YouTube untuk thumbnail automatik. Gambar penuh dengan latar kabur dipaparkan tanpa regangan. Untuk gambar sendiri, upload dan laras fokus/zoom. Pratonton belum diterbitkan sehingga disimpan.',
         'Klik Simpan ke portal, kemudian refresh portal pesakit. Perubahan kandungan tidak memerlukan redeploy Worker.',
     ]
     for i, t in enumerate(steps, 1): A(step(i, t))
-    iw = 250; ih = iw * 1404 / 1100
+    iw = 250; ih = iw * 1366 / 1100
     cap_rows = [P('<b>Kawalan kad collapsed</b>', cell), P('Checkbox: papar/sembunyikan.', cell), P('Tong sampah: padam.', cell),
                 P('Pemegang tiga garis: seret untuk susun; kekunci atas/bawah juga boleh digunakan apabila pemegang difokuskan.', cell),
                 P('Maklum balas kekal terakhir; ruang susunannya tidak aktif. Bahagian ini sentiasa ada, dengan pautan borang asal. Tukar URL https://, atau nyahtanda kotak dan simpan untuk membuangnya daripada portal pesakit.', cell)]
@@ -69,7 +69,7 @@ def story_fn(story, add_section):
     t.hAlign = 'LEFT'; A(t)
     A(P('Tangkapan skrin pelayar ujian; kandungan contoh, bukan portal klinik live.', cap))
 
-    A(callout('<b>Bantuan farmasi.</b> Bahagian utama paling atas dalam editor, seperti di portal. Ditandakan secara lalai: pesakit nampak butang <b>Minta bantuan</b>. Nyahtanda dan simpan untuk menyembunyikan butang itu dan menolak permintaan baharu. Permintaan yang sudah diterima kekal di halaman /tasks. Bahagian yang sama mengurus <b>senarai pilihan dan sub-pilihan</b> khusus farmasi anda (cth. Kaunseling peranti ubat: Pen insulin, Inhaler): tambah, namakan semula, seret untuk menyusun, tandakan untuk paparkan, padam, atau Pulihkan senarai asal. Had 12 pilihan, 12 sub-pilihan setiap satu, 80 aksara, sekurang-kurangnya satu pilihan aktif. <b>PIN staf</b> untuk /tasks ditetapkan di bawah senarai ini (terus berkuat kuasa, tanpa Simpan). Permintaan lama kekal dengan perkataan asal.'))
+    A(callout('<b>Bantuan farmasi.</b> Kad paling atas dalam editor, seperti di portal, dengan suis di kanan. Aktif secara lalai: pesakit nampak butang <b>Minta bantuan</b>. Matikan suis (Tidak aktif) dan simpan untuk menyembunyikan butang itu dan menolak permintaan baharu. Pratonton menunjukkan kad ini di atas (malap jika dimatikan). Permintaan yang sudah diterima kekal di halaman /tasks. Bahagian yang sama mengurus <b>senarai pilihan dan sub-pilihan</b> khusus farmasi anda (cth. Kaunseling peranti ubat: Pen insulin, Inhaler): tambah, namakan semula, seret untuk menyusun, aktifkan untuk paparkan, padam, atau Pulihkan senarai asal. Had 12 pilihan, 12 sub-pilihan setiap satu, 80 aksara, sekurang-kurangnya satu pilihan aktif. <b>PIN staf</b> untuk /tasks ditetapkan di bawah senarai ini (terus berkuat kuasa, tanpa Simpan). Permintaan lama kekal dengan perkataan asal.'))
 
     add_section('tasks')
     A(P('Pesakit boleh menekan <b>Minta bantuan</b> di portal untuk memilih satu pilihan daripada senarai farmasi anda, dan sub-pilihan jika ada. Mereka boleh mengisi nombor tiket, nama dan nota, dan mesti bersetuju dengan notis privasi. Hanya jenis bantuan dan persetujuan wajib. <b>Nombor telefon tidak dikumpul</b> (PDPA): jika perlu, staf bertanya sendiri semasa melayan pesakit. Pesakit menerima kod rujukan berdasarkan tarikh, contoh <b>261201-01</b> (permintaan pertama 1 Disember 2026).'))

@@ -1,4 +1,4 @@
-const note=el('p','feedback-note','Bila ditandakan, pesakit boleh menekan Minta bantuan di portal dan permintaan muncul di halaman /tasks. Bila dinyahtanda, butang itu hilang dan permintaan baharu ditolak. Permintaan yang sudah diterima kekal di /tasks.');
+const note=el('p','feedback-note','Apabila diaktifkan, pesakit boleh menekan Minta bantuan di portal dan permintaan muncul di halaman /tasks. Apabila dinyahaktifkan, butang itu hilang dan permintaan baharu ditolak. Permintaan yang sudah diterima kekal di /tasks.');
 if(!Array.isArray(as.options))as.options=[];
 const oid=()=>'o'+[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const olist=el('div','section-links');
@@ -20,4 +20,4 @@ const pinCall=async(v,msg)=>{try{const d=await request('PUT',{pin:v},'/api/staff
 pin.append(el('h4','assist-heading','PIN staf untuk /tasks'),el('p','feedback-note','Staf masuk ke /tasks dengan PIN 4 hingga 6 digit dan peranti diingat 12 jam, tanpa menaip key Editor. PIN hanya membuka /tasks, bukan Editor. Menukar atau membuang PIN melog keluar semua peranti. PIN berkuat kuasa terus apabila ditekan, tanpa menunggu Simpan ke portal.'),pst,pin_in,el('div','section-footer'));
 pin.lastChild.append(button('Tetapkan PIN','Tetapkan PIN staf',()=>{if(!/^\d{4,6}$/.test(pin_in.value))return status('PIN mesti 4 hingga 6 digit.','error');pinCall(pin_in.value,'PIN staf disimpan.');}),button('Buang PIN','Buang PIN staf',()=>{if(pinState!=='set')return;if(!confirm('Buang PIN staf? Semua peranti akan dilog keluar.'))return;pinCall(null,'PIN staf dibuang.');}));
 if(pinState===null){pinState='?';request('GET',null,'/api/staff-pin').then(d=>{pinState=d.set?'set':'none';if(draft)render();}).catch(()=>{pinState=null;});}
-$('assist-fields').replaceChildren(note,el('h4','assist-heading','Pilihan untuk pesakit'),el('p','feedback-note','Senarai ini khusus untuk farmasi anda. Tandakan untuk memaparkan, seret untuk menyusun, dan tekan tong sampah untuk memadam.'),olist,ofoot,pin);
+$('assist-fields').replaceChildren(note,el('h4','assist-heading','Pilihan untuk pesakit'),el('p','feedback-note','Senarai ini khusus untuk farmasi anda. Aktifkan untuk memaparkan, seret untuk menyusun, dan tekan tong sampah untuk memadam.'),olist,ofoot,pin);
