@@ -72,6 +72,9 @@ export function mockSnapshot(now=Date.now()) {
 // contract changes; raise RXOTG_MIN_CLIENT only when a PC older than that can no longer work.
 export const RXOTG_WORKER_BUILD = '1.13';
 export const RXOTG_RELEASE = 'v2.0';
+// Build revision: raise on EVERY rebuilt package (b5, b6, ...). The footer, /health.label and RxOTG-Release.json all follow RXOTG_RELEASE + RXOTG_REVISION.
+export const RXOTG_REVISION = 'b5';
+export const RXOTG_LABEL = RXOTG_RELEASE + ' \u00b7 ' + RXOTG_REVISION;
 export const RXOTG_PROTOCOL = 2;
 export const RXOTG_MIN_CLIENT = 1;
 export function makeWorker(assets, config) {
@@ -162,7 +165,7 @@ export function makeWorker(assets, config) {
     const stale=!Number.isFinite(observed)||!Number.isFinite(received)||Date.now()-Math.min(observed,received)>90000;
     return reply({ok:!stale,stale,receivedAt:row.received_at,status});
    }
-   if(request.method==='GET'&&url.pathname==='/health')return reply({ok:true,service:'RxOTG',mode:'live',build:RXOTG_WORKER_BUILD,release:RXOTG_RELEASE,protocol:RXOTG_PROTOCOL,minClient:RXOTG_MIN_CLIENT,uiRules:'last-called-v4'});
+   if(request.method==='GET'&&url.pathname==='/health')return reply({ok:true,service:'RxOTG',mode:'live',build:RXOTG_WORKER_BUILD,release:RXOTG_RELEASE,revision:RXOTG_REVISION,label:RXOTG_LABEL,protocol:RXOTG_PROTOCOL,minClient:RXOTG_MIN_CLIENT,uiRules:'last-called-v4'});
    if(!['GET','HEAD'].includes(request.method))return reply({ok:false,error:'Method not allowed'},405);
    const asset=assets[url.pathname==='/'?'/index.html':url.pathname];
    if(!asset)return new Response('Not found',{status:404});

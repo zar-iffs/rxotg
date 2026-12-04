@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { D1 } from './d1.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const pkgCandidates = ['../package/RxOTG-Setup-v2.0', '../v14work/RxOTG-Setup-v2.0'].map(p => path.join(here, p));
+const pkgCandidates = ['../package/RxOTG-Setup-v2.0', '../package/RxOTG-Setup-v2.0'].map(p => path.join(here, p));
 const PKG = pkgCandidates.find(p => fs.existsSync(path.join(p, 'Sistem', 'Baseline', 'RxOTG-Controller.ps1')));
 assert.ok(PKG, 'package folder not found');
 const BASE = path.join(PKG, 'Sistem', 'Baseline');
@@ -99,3 +99,24 @@ for (const [set, label] of [['a1', 'A1 PC-to-Worker contract'], ['a2', 'A2 calli
     if (set === 'a1') { assert.equal(W.protocol, pins.protocol); assert.equal(W.minClient, pins.minClient); } else assert.equal(uiRules, pins.uiRules);
   });
 }
+test('one release label: footer, /health, Setup release file, Changelog and ZIP name agree (update RXOTG_REVISION on every rebuild)', async () => {
+  const mod = await import(fs.existsSync(builtPath) ? './worker-v2.mjs' : pathToFileURL(path.join(BASE, 'RxOTG-Worker.js')).href);
+  const env = { DB: new D1(), UPDATE_KEY: 'k'.repeat(12) + 'TestKey-0123' };
+  const h = await (await mod.default.fetch(new Request('https://p.test/health'), env, {})).json();
+  const html = await (await mod.default.fetch(new Request('https://p.test/'), env, {})).text();
+  const rel = /RXOTG_RELEASE = '([^']+)';/.exec(workerSrc)[1], rev = /RXOTG_REVISION = '(b\d+)';/.exec(workerSrc)?.[1];
+  assert.ok(rev, 'RXOTG_REVISION (bN) not found');
+  const label = rel + ' \u00b7 ' + rev;
+  assert.equal(h.label, label); assert.equal(h.revision, rev); assert.equal(h.release, rel);
+  const m = /<div data-worker-version="([^"]*)">([^<]*)<\/div>/.exec(html);
+  assert.ok(m, 'footer version element not found');
+  assert.equal(m[2], label, 'the patient footer must show the release label'); assert.equal(m[1], label);
+  assert.doesNotMatch(html, /1\.13/, 'the patient page must not mention the legacy build');
+  // Setup writes the label into RxOTG-Release.json from the Worker file it ships, so it cannot drift
+  assert.match(setup, /RxOTG-Release\.json'\) @\{build='2\.0';release='v2\.0';label=\$releaseLabel;/);
+  assert.match(setup, /RXOTG_RELEASE = '\(\[\^'\]\+\)'/); assert.match(setup, /RXOTG_REVISION = '\(\[\^'\]\+\)'/);
+  // the Malay changelog must name this release's ZIP, so a rebuild without a new revision/changelog entry fails
+  const zipName = 'RxOTG-Full-Setup-' + rel + '-' + rev + '-';
+  assert.ok(read(path.join(PKG, 'Sistem', 'Changelog.txt')).includes(zipName), 'Changelog.txt does not mention ' + zipName + 'YYYYMMDD.zip');
+  if (process.env.RELEASE_ZIP) assert.match(path.basename(process.env.RELEASE_ZIP), new RegExp('^' + zipName.replace(/\./g, '\\.') + '\\d{8}\\.zip$'), 'ZIP name must carry the release label');
+});

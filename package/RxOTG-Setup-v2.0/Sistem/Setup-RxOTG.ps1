@@ -14,7 +14,7 @@ $BaselineHashes = [ordered]@{
     'RxOTG-Controller.ps1' = 'd2e362ce16c003f22be07b19cd05835f427016d202110dc5a57da6cb4bb8d73b'
     'RxOTG-Uploader.config.example.json' = '70f172787f1ce2259633cf0c497c6aaa90519ac4bcfac2a5c9f1e9729b37a242'
     'RxOTG-Uploader.ps1' = 'd7b61178d024422c396475c7664f582267dfe45f2e474b93c27e0b57fcf62aa3'
-    'RxOTG-Worker.js' = '5c7484258d0151441983ecead45fae33230df2cd4169a813a11d909e0047c4c7'
+    'RxOTG-Worker.js' = '2f61122a27ac018a7979ac0a8fedc552dc08c2fa9faacfc5e6f1745df2cb1c9e'
     'Start-RxOTG-Controller.bat' = '53bc8c2749745f9c1ec1ebb907f22aa270ee8e208c69540182fba60c6b7770dd'
 }
 
@@ -621,7 +621,8 @@ function New-FinalPackage($Values) {
         if((Get-Sha256 $pendingPath) -ne $pendingHash){throw 'Konfigurasi berubah semasa semakan. Tutup utiliti key dan cuba Semak & siapkan semula.'}
         Save-State $Values $project
         $files=@(Get-ChildItem -LiteralPath $stage -Recurse -File|Where-Object {$_.Name -ne 'RxOTG-Uploader.config.json'}|ForEach-Object{@{path=$_.FullName.Substring($stage.Length+1);sha256=(Get-Sha256 $_.FullName)}})
-        Write-SetupJson (Join-Path $stage 'RxOTG-Release.json') @{build='2.0';release='v2.0';sourceFingerprint=$candidate.sourceFingerprint;portalVerifiedAt=[DateTime]::UtcNow.ToString('o');workerSha256=$candidate.workerSha256;files=$files}
+        $workerText=Get-Content -LiteralPath (Join-Path $BaselineDirectory 'RxOTG-Worker.js') -Raw -Encoding UTF8; $relM=[regex]::Match($workerText,"RXOTG_RELEASE = '([^']+)'"); $revM=[regex]::Match($workerText,"RXOTG_REVISION = '([^']+)'"); $releaseLabel=if($relM.Success -and $revM.Success){$relM.Groups[1].Value+' '+[char]0x00B7+' '+$revM.Groups[1].Value}else{'v2.0'}
+        Write-SetupJson (Join-Path $stage 'RxOTG-Release.json') @{build='2.0';release='v2.0';label=$releaseLabel;sourceFingerprint=$candidate.sourceFingerprint;portalVerifiedAt=[DateTime]::UtcNow.ToString('o');workerSha256=$candidate.workerSha256;files=$files}
         # Promote only after every operation that can fail has passed. Restore pending on rename failure.
         [IO.Directory]::Move($rt,$savedPending)
         try{[IO.Directory]::Move($stage,$rt)}catch{[IO.Directory]::Move($savedPending,$rt);throw}

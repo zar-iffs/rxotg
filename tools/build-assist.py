@@ -16,6 +16,10 @@ tag = '<script type="module" src="/assist.js"></script><script type="module" src
 if tag not in html:
     a = '<script type="module" src="/app.js"></script>'; assert html.count(a) == 1
     html = html.replace(a, a + tag)
+# footer version label follows RXOTG_RELEASE (one source); the legacy RXOTG_WORKER_BUILD is never shown
+rel = re.search(r"RXOTG_RELEASE = '(v\d+\.\d+)';", s).group(1) + ' \u00b7 ' + re.search(r"RXOTG_REVISION = '(b\d+)';", s).group(1)
+fv = re.compile(r'<div data-worker-version="[^"]*">[^<]*</div>'); assert len(fv.findall(html)) == 1
+html = fv.sub('<div data-worker-version="' + rel + '">' + rel + '</div>', html)
 s = s[:m.start(2)] + b64(html) + s[m.end(2):]
 assert '"/assist.js"' not in s
 ins = '"/assist.js":{"base64":"' + b64(open(A + 'assist.js', encoding='utf8').read()) + '","type":"text/javascript; charset=utf-8"},"/hint.js":{"base64":"' + b64(open(A + 'hint.js', encoding='utf8').read()) + '","type":"text/javascript; charset=utf-8"},'

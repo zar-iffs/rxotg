@@ -32,7 +32,8 @@ The full Malay changelog shipped to clinics is `package/RxOTG-Setup-v2.0/Sistem/
 - **Release file name.** ZIPs are named `RxOTG-Full-Setup-v2.0-bN-YYYYMMDD.zip` (version, revision counter, build date); the counter goes up on every rebuild. The first build with this name was `RxOTG-Full-Setup-v2.0-b2-20261204.zip` (b2). It replaces the old `RxOTG-Full-Setup-v2.0-20261126.zip`.
 
 - **Setup window layout fix (real Windows 11, 125% and up).** DPI awareness was requested after System.Windows.Forms had loaded, so .NET stayed at 96 DPI: the layout was not scaled while fonts grew (clipped labels, boxes over labels). DPI is now requested first, the scale is read from Windows, and the whole layout is multiplied once. The window is also fitted to the screen: on short screens or high scaling the page area scrolls and Kembali / Seterusnya stay visible. Layout only.
-- **Release file name:** this build is `RxOTG-Full-Setup-v2.0-b4-20261204.zip` (b4).
+- **Portal footer shows the release label.** The patient footer said `v1.13` (a hardcoded legacy value); it now shows `v2.0 · b5`, driven from one source (`RXOTG_RELEASE` + `RXOTG_REVISION`) that also feeds `/health`, `RxOTG-Release.json` and is checked against the Changelog and ZIP name by `tools/contract.test.mjs`. Revision rises on every rebuild. No calling logic change; legacy `build` stays 1.13.
+- **Release file name:** this build is `RxOTG-Full-Setup-v2.0-b5-20261204.zip` (b5).
 
 ### Staff page `/tasks`
 - Lists requests with ticket status read from the QMS feed (read only, no calling from the page).
