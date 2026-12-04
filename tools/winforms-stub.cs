@@ -10,7 +10,7 @@ namespace System.Windows.Forms {
   public class Control {
     public string Name = ""; public string Text = ""; public object Tag; public string AccessibleName = "";
     public bool Visible = true; public bool Enabled = true; public object Font; public Color BackColor; public Color ForeColor;
-    public int Left, Top, Width, Height; public bool UseMnemonic = true; public string TextAlign; public bool AutoSize;
+    public int Left, Top, Width, Height; public bool AutoScroll; public Size AutoScrollMinSize; public bool UseMnemonic = true; public string TextAlign; public bool AutoSize;
     public Point Location { get { return new Point(Left, Top); } set { Left = value.X; Top = value.Y; } }
     public ControlCollection Controls = new ControlCollection(); public Control Parent;
     public static string FocusedName = "";
@@ -32,7 +32,7 @@ namespace System.Windows.Forms {
   public class PictureBox : Control { public string SizeMode; public string ImageLocation; }
   public class Button : Control {}
   public class ProgressBar : Control { public string Style; public int MarqueeAnimationSpeed; }
-  public class LinkLabel : Control {}
+  public class LinkLabel : Control { public Color LinkColor, ActiveLinkColor, VisitedLinkColor; public string LinkBehavior; }
   public class TextBox : Control {
     private string _t = ""; public bool ReadOnly; public int MaxLength = 32767;
     public new string Text { get { return _t; } set { if (_t != value) { _t = value; FireText(); } } }

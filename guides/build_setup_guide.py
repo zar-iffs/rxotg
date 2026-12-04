@@ -185,6 +185,7 @@ def story_fn(story, add_section):
         ('Portal tidak dapat dihubungi', 'Semak URL asal HTTPS tanpa /editor, internet dan akses rangkaian. Ralat internet bukan bukti key salah.'),
         ('DB / konfigurasi belum lengkap', 'Pastikan binding bernama DB kepada database yang betul. Semak nama farmasi, dan deploy kod Worker baharu yang dijana untuk klinik ini.'),
         ('Portal masih kod lama', 'Gantikan kod Worker sedia ada dengan kod Worker 2.0 daripada Kod &amp; Key Portal dan deploy; refresh portal, kemudian klik Semak semula.'),
+        ('Tetingkap Setup terpotong atau terlalu besar', 'Setup menyesuaikan saiz tetingkap dengan skrin (100% hingga 200%, termasuk komputer riba 1366x768). Pada skrin pendek, kawasan langkah boleh digulung dan butang Kembali serta Seterusnya sentiasa kelihatan. Jika masih terpotong, kecilkan Scale dalam Settings > System > Display dan buka Setup semula.'),
         ('Jana folder gagal', 'Folder operasi lama tidak diganti. Konfigurasi persediaan dikekalkan. Tutup utiliti key jika konfigurasi sedang diubah, betulkan ralat dan klik Semak semula, kemudian Seterusnya.'),
         ('Folder belum siap', 'Tunggu skrin Siap sebelum menggunakan folder RxOTG. Jika gagal, betulkan ralat dan cuba Jana folder RxOTG semula.'),
         ('Shortcut/ikon tidak tepat', 'Letakkan RxOTG di lokasi akhir, pastikan fail ICO ada, kemudian jalankan helper semula. BAT asal kekal sebagai alternatif.'),

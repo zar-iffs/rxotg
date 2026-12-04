@@ -751,16 +751,27 @@ function Write-SetupSummary {
 }
 
 function Show-SetupGui {
-    param([scriptblock]$Driver)
+    param([scriptblock]$Driver, [double]$DpiScale = 0, [int[]]$WorkArea)
+    # Screen scaling. DPI awareness is requested BEFORE System.Windows.Forms is loaded: .NET reads the screen DPI once, when it starts up,
+    # so asking afterwards (as 2.0 first did) left AutoScaleMode at 96 DPI and the layout unscaled while the fonts grew with the screen
+    # (labels clipped, boxes on top of labels at 125% and above). The scale factor is read straight from Windows and the whole layout,
+    # designed at 96 DPI, is multiplied by it once everything is built. Failures are harmless: the factor stays 1.0.
+    $sf = 1.0
+    try {
+        if (-not ('RxOtgDpi' -as [type])) { Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class RxOtgDpi { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr hWnd); [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC); [DllImport("gdi32.dll")] public static extern int GetDeviceCaps(IntPtr hdc, int index); }' }
+        [void][RxOtgDpi]::SetProcessDPIAware()
+        $screenDc = [RxOtgDpi]::GetDC([IntPtr]::Zero)
+        if ($screenDc -ne [IntPtr]::Zero) {
+            $screenDpi = [RxOtgDpi]::GetDeviceCaps($screenDc, 88)
+            [void][RxOtgDpi]::ReleaseDC([IntPtr]::Zero, $screenDc)
+            if ($screenDpi -ge 96) { $sf = $screenDpi / 96.0 }
+        }
+    } catch {}
+    if ($DpiScale -ge 1) { $sf = $DpiScale }
+    $sf = [math]::Min(3.0, [math]::Max(1.0, [double]$sf))
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -AssemblyName System.Drawing
     [System.Windows.Forms.Application]::EnableVisualStyles()
-    # Sharp display: without this Windows treats the window as DPI-unaware and stretches a 96-DPI bitmap on 125%/150% screens (blurry text),
-    # and .NET draws control text with GDI+ (soft). Both must be set before the first window is created; failures are harmless.
-    try {
-        if (-not ('RxOtgDpi' -as [type])) { Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class RxOtgDpi { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); }' }
-        [void][RxOtgDpi]::SetProcessDPIAware()
-    } catch {}
     try { [System.Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false) } catch {}
 
     $tick = [string][char]0x2713; $cross = [string][char]0x2715
@@ -777,9 +788,8 @@ function Show-SetupGui {
 
     $form = New-Object Windows.Forms.Form
     $form.Text = 'RxOTG 2.0 - Persediaan'
-    $form.AutoScaleDimensions = New-Object Drawing.SizeF(96, 96)
-    $form.AutoScaleMode = 'Dpi'
-    $form.ClientSize = New-Object Drawing.Size(764, 610)
+    $form.AutoScaleMode = 'None'   # scaled once, by hand, below
+    $form.ClientSize = New-Object Drawing.Size([int][math]::Round(764 * $sf), [int][math]::Round(610 * $sf))
     $form.StartPosition = 'CenterScreen'
     $form.Font = $fontBase
     $form.BackColor = $paper
@@ -808,7 +818,7 @@ function Show-SetupGui {
     $stepNames = @('Maklumat farmasi', 'Portal Cloudflare', 'Semak portal', 'Siap')
     $stepLabels = @()
     for ($i = 0; $i -lt 4; $i++) {
-        $l = New-Object Windows.Forms.Label; $l.SetBounds($i * 191, 0, 191, 49); $l.UseMnemonic = $false
+        $l = New-Object Windows.Forms.Label; $l.AutoSize = $false; $l.SetBounds($i * 191, 0, 191, 49); $l.UseMnemonic = $false
         $l.TextAlign = 'MiddleCenter'; $l.Name = 'step' + ($i + 1); $stepPanel.Controls.Add($l); $stepLabels += $l
     }
     $stepBar = New-Object Windows.Forms.Panel; $stepBar.SetBounds(0, 49, 191, 3); $stepBar.BackColor = $teal
@@ -824,7 +834,7 @@ function Show-SetupGui {
     }
     $newLabel = {
         param($parent, [string]$text, [int]$x, [int]$y, [int]$w, [int]$h, $font, $color)
-        $l = New-Object Windows.Forms.Label; $l.UseMnemonic = $false; $l.Text = $text; $l.SetBounds($x, $y, $w, $h)
+        $l = New-Object Windows.Forms.Label; $l.AutoSize = $false; $l.UseMnemonic = $false; $l.Text = $text; $l.SetBounds($x, $y, $w, $h)
         $l.Font = $font; $l.ForeColor = $color; $l.BackColor = [Drawing.Color]::Transparent; $parent.Controls.Add($l); return $l
     }
     $newButton = {
@@ -844,11 +854,11 @@ function Show-SetupGui {
     $footer = New-Object Windows.Forms.Panel; $footer.SetBounds(0, 546, 764, 64); $footer.BackColor = $paper; $form.Controls.Add($footer)
     $busyBar = New-Object Windows.Forms.ProgressBar; $busyBar.SetBounds(0, 0, 764, 4); $busyBar.Style = 'Marquee'
     $busyBar.MarqueeAnimationSpeed = 30; $busyBar.Visible = $false; $busyBar.Name = 'busyBar'; $footer.Controls.Add($busyBar)
-    $pageMsg = & $newLabel $footer '' 24 8 440 34 $fontSmall $grey; $pageMsg.Name = 'pageMessage'
-    $guide = New-Object Windows.Forms.LinkLabel; $guide.Text = 'Buka panduan PDF'; $guide.SetBounds(24, 40, 150, 20); $guide.Name = 'guideLink'
-    $guide.Font = $fontSmall; $footer.Controls.Add($guide)
-    $restart = New-Object Windows.Forms.LinkLabel; $restart.Text = 'Mula semula'; $restart.SetBounds(184, 40, 150, 20); $restart.Name = 'restartLink'
-    $restart.Font = $fontSmall; $restart.Visible = $false; $footer.Controls.Add($restart)
+    $pageMsg = & $newLabel $footer '' 24 4 440 36 $fontSmall $grey; $pageMsg.Name = 'pageMessage'
+    $guide = New-Object Windows.Forms.LinkLabel; $guide.Text = 'Buka panduan PDF'; $guide.SetBounds(24, 42, 150, 20); $guide.Name = 'guideLink'
+    $guide.Font = $fontSmall; $guide.AutoSize = $false; $guide.LinkColor = $teal; $guide.ActiveLinkColor = $navy; $guide.VisitedLinkColor = $teal; $guide.LinkBehavior = 'HoverUnderline'; $footer.Controls.Add($guide)
+    $restart = New-Object Windows.Forms.LinkLabel; $restart.Text = 'Mula semula'; $restart.SetBounds(184, 42, 150, 20); $restart.Name = 'restartLink'
+    $restart.Font = $fontSmall; $restart.AutoSize = $false; $restart.LinkColor = $teal; $restart.ActiveLinkColor = $navy; $restart.VisitedLinkColor = $teal; $restart.LinkBehavior = 'HoverUnderline'; $restart.Visible = $false; $footer.Controls.Add($restart)
     $btnBack = & $newButton $footer 'Kembali' 470 14 120 36 'btnBack'
     $btnNext = & $newButton $footer 'Seterusnya' 600 14 140 36 'btnNext'
     $btnNext.Font = $fontBold
@@ -871,7 +881,7 @@ function Show-SetupGui {
         $lab = & $newLabel $p1 $d.l $d.x $d.y $d.w $m.label $fontBold $ink; $lab.Name = 'label_' + $d.n; $labels[$d.n] = $lab
         $box = New-Object Windows.Forms.TextBox; $box.SetBounds($d.x, $d.y + $m.label + $m.g1, $d.w, $m.box); $box.Name = $d.n; $box.Tag = $d.n
         $box.AccessibleName = $d.l; $p1.Controls.Add($box); $boxes[$d.n] = $box
-        $hh = $m.hint; $hw = $d.w; if ($d.n -eq 'outputRoot') { $hh = 38; $hw = $m.w }
+        $hh = $m.hint; $hw = $d.w; if ($d.n -eq 'outputRoot') { $hh = 38; $hw = $m.w } elseif ($d.n -ne 'facilityName') { $hh = 34 }
         $hint = & $newLabel $p1 $d.h $d.x ($d.y + $m.label + $m.g1 + $m.box + $m.g2) $hw $hh $fontSmall $grey; $hint.Name = 'hint_' + $d.n; $hints[$d.n] = $hint
     }
     $boxes['facilityName'].MaxLength = 80
@@ -885,8 +895,8 @@ function Show-SetupGui {
         $dialog = New-Object Windows.Forms.FolderBrowserDialog
         if ($dialog.ShowDialog() -eq 'OK') { $boxes['outputRoot'].Text = $dialog.SelectedPath; $script:Touched['outputRoot'] = $true }
     })
-    $note = New-Object Windows.Forms.Panel; $note.SetBounds(36, 366, 692, 44); $note.BackColor = $paper; $note.Name = 'step1Note'; $p1.Controls.Add($note)
-    $noteText = & $newLabel $note 'Seterusnya: Setup menjana kod Worker dan key portal. Anda akan menyalinnya ke Cloudflare pada langkah 2.' 14 12 664 22 $fontSmall $grey; $noteText.Name = 'step1NoteText'
+    $note = New-Object Windows.Forms.Panel; $note.SetBounds(36, 364, 692, 52); $note.BackColor = $paper; $note.Name = 'step1Note'; $p1.Controls.Add($note)
+    $noteText = & $newLabel $note 'Seterusnya: Setup menjana kod Worker dan key portal. Anda akan menyalinnya ke Cloudflare pada langkah 2.' 14 8 664 36 $fontSmall $grey; $noteText.Name = 'step1NoteText'
 
     $fieldErr = { param([string]$n) return (Get-FieldError $n $boxes[$n].Text.Trim()) }
     $refreshField = {
@@ -916,7 +926,7 @@ function Show-SetupGui {
     # ----- page 2: Cloudflare -----
     $p2 = $pages[1]
     [void](& $newLabel $p2 'Portal Cloudflare' 28 14 700 30 $fontTitle $navy)
-    [void](& $newLabel $p2 'Langkah ini dibuat di laman Cloudflare. Ikut panduan PDF, kemudian tanda setiap langkah yang sudah siap.' 28 50 708 22 $fontSmall $grey)
+    [void](& $newLabel $p2 'Langkah ini dibuat di laman Cloudflare. Ikut panduan PDF, kemudian tanda setiap langkah yang sudah siap.' 28 50 708 36 $fontSmall $grey)
     $checks = @()
     $checkDefs = @(
         @{ t = '1. Buka Kod & Key Portal, kemudian salin Kod Worker dan UPDATE_KEY.'; y = 88; b = 'Buka Kod & Key Portal'; bn = 'btnUtility' },
@@ -982,7 +992,7 @@ function Show-SetupGui {
             elseif ($i -eq $script:Page) { $l.Text = ('{0}. {1}' -f ($i + 1), $stepNames[$i]); $l.ForeColor = $teal; $l.Font = $fontBold }
             else { $l.Text = ('{0}. {1}' -f ($i + 1), $stepNames[$i]); $l.ForeColor = $grey; $l.Font = $fontBase }
         }
-        $stepBar.Left = $script:Page * 191
+        $stepBar.Left = $script:Page * $stepBar.Width
     }
     $updateNav = {
         if ($script:Busy) { return }
@@ -1137,6 +1147,45 @@ function Show-SetupGui {
     })
 
     & $refreshField 'outputRoot'; & $refreshStepper; & $updateNav
+    if ($sf -gt 1.0001) {
+        $scaleTree = {
+            param($parent)
+            foreach ($k in @($parent.Controls)) {
+                $kl = [int][math]::Round($k.Left * $sf); $kt = [int][math]::Round($k.Top * $sf)
+                if ($k.AutoSize) { $k.Left = $kl; $k.Top = $kt }
+                else { $k.SetBounds($kl, $kt, ([int][math]::Round(($k.Left + $k.Width) * $sf) - $kl), ([int][math]::Round(($k.Top + $k.Height) * $sf) - $kt)) }   # neighbours keep sharing an edge
+                & $scaleTree $k
+            }
+        }
+        & $scaleTree $form
+    }
+    # ----- fit the window to the screen (small laptops, high scaling): never taller or wider than the usable screen -----
+    # The window keeps the designed size when it fits. When it does not (for example 1366x768 at 125%, or 1920x1080 at 200%) the window is
+    # reduced to the screen, the header, stepper and footer (Kembali / Seterusnya) stay in view, and only the page area scrolls.
+    $designW = [int][math]::Round(764 * $sf); $designH = [int][math]::Round(610 * $sf)
+    $availW = $designW; $availH = $designH
+    $wa = $null
+    if ($WorkArea -and $WorkArea.Count -ge 2) { $wa = @([int]$WorkArea[0], [int]$WorkArea[1]) }
+    else { try { $r = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea; $wa = @([int]$r.Width, [int]$r.Height) } catch {} }
+    if ($wa -and $wa[0] -gt 0 -and $wa[1] -gt 0) {
+        $availW = [math]::Min($designW, [int]($wa[0] - [math]::Round(16 * $sf)))
+        $availH = [math]::Min($designH, [int]($wa[1] - [math]::Round(48 * $sf)))
+        $availW = [math]::Max($availW, [int][math]::Round(640 * $sf))
+        $availH = [math]::Max($availH, [int][math]::Round(330 * $sf))
+    }
+    if ($availW -lt $designW -or $availH -lt $designH) {
+        $form.ClientSize = New-Object Drawing.Size($availW, $availH)
+        foreach ($wide in @($header, $stepPanel, $stepLine, $footer, $busyBar)) { $wide.Width = $availW }
+        $cellW = [int][math]::Floor($availW / 4)
+        for ($i = 0; $i -lt 4; $i++) { $stepLabels[$i].SetBounds($i * $cellW, $stepLabels[$i].Top, $cellW, $stepLabels[$i].Height) }
+        $stepBar.Width = $cellW
+        $viewH = $availH - $footer.Height - $pages[0].Top
+        foreach ($pg in $pages) { $pg.Width = $availW; $pg.Height = $viewH; $pg.AutoScroll = $true; $pg.AutoScrollMinSize = New-Object Drawing.Size([int][math]::Round(740 * $sf), [int][math]::Round(421 * $sf)) }
+        $footer.Top = $availH - $footer.Height
+        $btnNext.Left = $availW - [int][math]::Round(24 * $sf) - $btnNext.Width
+        $btnBack.Left = $btnNext.Left - [int][math]::Round(10 * $sf) - $btnBack.Width
+        $pageMsg.Width = [math]::Max([int][math]::Round(120 * $sf), $btnBack.Left - $pageMsg.Left - [int][math]::Round(12 * $sf))
+    }
     $form.AcceptButton = $btnNext
     try {
         if ($Driver) { $form.Add_Shown({ & $Driver $form }) }
