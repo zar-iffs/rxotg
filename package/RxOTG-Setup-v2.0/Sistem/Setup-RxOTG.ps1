@@ -11,10 +11,10 @@ $BaselineDirectory = Join-Path $PSScriptRoot 'Baseline'
 $AssetDirectory = Join-Path $PSScriptRoot 'Assets'
 $BaselineHashes = [ordered]@{
     'RxOTG-Bridge-Automated.ps1' = 'a0682c997b0d1dd2685c4398e989b8b2276e5ecf18956ca92d7ef95945464f5c'
-    'RxOTG-Controller.ps1' = 'caf9acb704cdf69084077bfeeeaefc44411d2e2f63a664d2be68ef5d717da0b3'
+    'RxOTG-Controller.ps1' = 'd2e362ce16c003f22be07b19cd05835f427016d202110dc5a57da6cb4bb8d73b'
     'RxOTG-Uploader.config.example.json' = '70f172787f1ce2259633cf0c497c6aaa90519ac4bcfac2a5c9f1e9729b37a242'
-    'RxOTG-Uploader.ps1' = '790cc4d86cb8ed348a47a4f2271379ea6e218047341a1dd806c5129cfe8bca53'
-    'RxOTG-Worker.js' = 'dd00b71dd9992ec0afdf1474f29a0155738b5b94d7f44fd135f01d74bb9db7dd'
+    'RxOTG-Uploader.ps1' = 'd7b61178d024422c396475c7664f582267dfe45f2e474b93c27e0b57fcf62aa3'
+    'RxOTG-Worker.js' = '5c7484258d0151441983ecead45fae33230df2cd4169a813a11d909e0047c4c7'
     'Start-RxOTG-Controller.bat' = '53bc8c2749745f9c1ec1ebb907f22aa270ee8e208c69540182fba60c6b7770dd'
 }
 
@@ -564,7 +564,8 @@ function Test-PortalOnline([string]$PortalUrl,[string]$FacilityName,[string]$Sec
     try{
         $h=Invoke-RestMethod -Uri ([Uri]::new([Uri]$PortalUrl,'/health')) -TimeoutSec 8
         $c=Invoke-RestMethod -Uri ([Uri]::new([Uri]$PortalUrl,'/config.json')) -TimeoutSec 8
-        if($h.build -ne '2.0'){return [pscustomobject]@{Ok=$false;Message='Deploy kod Worker RxOTG 2.0 pada Worker sedia ada, kemudian semak semula.'}}
+        $proto=if($null -ne $h.protocol){[int]$h.protocol}else{1}
+        if($proto -lt 2){return [pscustomobject]@{Ok=$false;Message='Deploy kod Worker RxOTG 2.0 pada Worker sedia ada, kemudian semak semula.'}}
         if($h.release -ne 'v2.0'){return [pscustomobject]@{Ok=$false;Message='Portal masih menggunakan kod Worker lama. Salin kod baharu melalui Kod & Key Portal RxOTG, deploy, kemudian semak semula.'}}
         if($c.facilityName -ne $FacilityName -or $c.counterMode -ne 'auto'){return [pscustomobject]@{Ok=$false;Message='Nama farmasi atau konfigurasi portal tidak sepadan.'}}
         if($TicketSeries -and (Format-TicketSeries $c.ticketSeries) -ne $TicketSeries){return [pscustomobject]@{Ok=$false;Message='Siri nombor tiket portal tidak sepadan. Deploy kod Worker yang dijana untuk klinik ini.'}}

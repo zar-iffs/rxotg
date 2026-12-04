@@ -67,8 +67,13 @@ export function mockSnapshot(now=Date.now()) {
 
 // Cloudflare Worker; uses the existing D1 binding DB and secret UPDATE_KEY.
 
-export const RXOTG_WORKER_BUILD = '2.0';
+// build is a LEGACY marker: 1.13 launchers (R5) refuse any Worker whose build is not '1.13', so it stays '1.13'. The version people see is
+// RXOTG_RELEASE. PCs are gated only by the contract numbers below (see docs/CONTRACT.md): raise RXOTG_PROTOCOL when the PC-to-Worker
+// contract changes; raise RXOTG_MIN_CLIENT only when a PC older than that can no longer work.
+export const RXOTG_WORKER_BUILD = '1.13';
 export const RXOTG_RELEASE = 'v2.0';
+export const RXOTG_PROTOCOL = 2;
+export const RXOTG_MIN_CLIENT = 1;
 export function makeWorker(assets, config) {
  const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
  async function keyMatches(given,key){if(typeof given!=='string'||typeof key!=='string'||!key.length||given.length>1024)return false;const digest=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));const [a,b]=await Promise.all([digest(given),digest(key)]);let mismatch=0;for(let i=0;i<a.length;i++)mismatch|=a[i]^b[i];return mismatch===0;}
@@ -88,7 +93,7 @@ export function makeWorker(assets, config) {
   if(path==='/api/owner'&&request.method==='GET'){
    const row=await env.DB.prepare('SELECT owner,expires FROM rxotg_owner WHERE id=1').first();
    const active=!!row&&row.expires>Date.now(),requester=request.headers.get('x-rxotg-owner');
-   return reply({ok:true,active,ownedByRequester:active&&ownerOK(requester)&&row.owner===requester,expiresAt:row?.expires||null,leaseSeconds:60,build:RXOTG_WORKER_BUILD,release:RXOTG_RELEASE,serverTimeMs:Date.now()});
+   return reply({ok:true,active,ownedByRequester:active&&ownerOK(requester)&&row.owner===requester,expiresAt:row?.expires||null,leaseSeconds:60,build:RXOTG_WORKER_BUILD,release:RXOTG_RELEASE,protocol:RXOTG_PROTOCOL,minClient:RXOTG_MIN_CLIENT,serverTimeMs:Date.now()});
   }
   if(path==='/api/owner/release'&&request.method==='POST'){
    let body;try{body=await request.json();}catch{return reply({ok:false},400);}
@@ -157,7 +162,7 @@ export function makeWorker(assets, config) {
     const stale=!Number.isFinite(observed)||!Number.isFinite(received)||Date.now()-Math.min(observed,received)>90000;
     return reply({ok:!stale,stale,receivedAt:row.received_at,status});
    }
-   if(request.method==='GET'&&url.pathname==='/health')return reply({ok:true,service:'RxOTG',mode:'live',build:RXOTG_WORKER_BUILD,release:RXOTG_RELEASE,uiRules:'last-called-v4'});
+   if(request.method==='GET'&&url.pathname==='/health')return reply({ok:true,service:'RxOTG',mode:'live',build:RXOTG_WORKER_BUILD,release:RXOTG_RELEASE,protocol:RXOTG_PROTOCOL,minClient:RXOTG_MIN_CLIENT,uiRules:'last-called-v4'});
    if(!['GET','HEAD'].includes(request.method))return reply({ok:false,error:'Method not allowed'},405);
    const asset=assets[url.pathname==='/'?'/index.html':url.pathname];
    if(!asset)return new Response('Not found',{status:404});

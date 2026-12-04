@@ -30,6 +30,8 @@ QMS (Edge, read only) --> Bridge --> Controller --> Uploader --HTTPS--> Cloudfla
 
 ## Repository layout
 
+Before releasing, follow [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) (it includes the real-Windows Setup layout check).
+
 See [docs/REPO-LAYOUT.md](docs/REPO-LAYOUT.md) for what goes where and what must never be committed.
 
 ## Building a release
@@ -60,7 +62,7 @@ These are simulations. Before rollout, check on a real pharmacy PC: Edge and QMS
 
 ## Versions
 
-The product name is **RxOTG 2.0**. Both the build number and the release marker are 2.0 (`build` `2.0`, `release` `v2.0` in `/health`). The Worker and the PC package must be deployed together: a 2.0 Controller refuses an older Worker, and an older Controller refuses a 2.0 Worker. See [CHANGELOG.md](CHANGELOG.md).
+The product name is **RxOTG 2.0** (`release` `v2.0`). `build` stays `1.13` as a hidden legacy marker so 1.13 PCs keep running silently; compatibility is decided by `protocol` and `minClient` only. Worker and PC package can be deployed in any order and PCs updated one by one. See [docs/CONTRACT.md](docs/CONTRACT.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 

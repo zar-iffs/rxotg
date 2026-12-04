@@ -3,7 +3,7 @@ S=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd); cd $S; O=reg/final3.out; : >
 python3 tools/build-assist.py tools/worker-v2.mjs >/dev/null && cmp tools/worker-v2.mjs package/RxOTG-Setup-v2.0/Sistem/Baseline/RxOTG-Worker.js && echo "== Worker rebuilt from source: identical to the shipped Worker" >> $O
 mkdir -p sim; [ -s sim/key.txt ] || head -c 18 /dev/urandom | base64 | tr '+/' '-_' > sim/key.txt
 reg/killall.sh; sleep 1; (node tools/lab.mjs tools/worker-v2.mjs "$(cat sim/key.txt)" >$S/sim/lab.log 2>&1 &); sleep 2
-echo "== node suites (Worker 10, assist+editor 25, hint 13)" >> $O; node --test tools/worker.test.mjs tools/assist.test.mjs tools/hint.test.mjs 2>&1 | grep -E "^# (pass|fail)" >> $O
+echo "== node suites (Worker, assist+editor, hint, contract)" >> $O; node --test tools/worker.test.mjs tools/assist.test.mjs tools/hint.test.mjs tools/contract.test.mjs 2>&1 | grep -E "^# (pass|fail)" >> $O
 echo "== wizard/folder/setup" >> $O; bash $S/reg/rungui.sh 2>&1 | tail -4 >> $O
 reg/killall.sh; sleep 1; cp sim/v15/up/out/RxOTG-KKUL/Cloudflare/RxOTG-Worker.txt $S/sim/gen-worker.mjs
 (node tools/lab.mjs $S/sim/gen-worker.mjs "$(cat sim/key.txt)" >$S/sim/lab.log 2>&1 &); sleep 2; cd tools

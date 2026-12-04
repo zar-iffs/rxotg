@@ -48,7 +48,7 @@ def story_fn(story, add_section):
     X(info([
         ('Sesi ini telah tamat', 'Tekan Q dan buka semula selepas pemilik lain berhenti. Sesi lama tidak boleh digunakan semula.'),
         ('Penghantaran belum disahkan', 'Semak internet, key dan login Monitor. Ini tidak semestinya bermaksud PC lain aktif.'),
-        ('Versi tidak sepadan', 'Hentikan melalui Q. Mesej Deploy kod Worker v2.0 bermakna Worker dan folder operasi bukan versi 2.0 yang sama. Semak bersama pentadbir setup.'),
+        ('Versi tidak sepadan', 'Hentikan melalui Q. Mesej Kod Worker terlalu lama atau Pakej RxOTG terlalu lama bermakna versi Worker dan folder operasi tidak serasi. Semak bersama pentadbir setup.'),
     ], w1=124))
     A(P('127.0.0.1:8080 ialah alamat setempat setiap PC. Sekatan penghantaran mengikut portal/database, bukan kerana dua PC menggunakan localhost atau IP QMS yang sama.', note))
 

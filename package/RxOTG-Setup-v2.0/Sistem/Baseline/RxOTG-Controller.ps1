@@ -18,6 +18,11 @@ $BridgeScript = Join-Path $PSScriptRoot 'RxOTG-Bridge-Automated.ps1'
 $UploaderScript = Join-Path $PSScriptRoot 'RxOTG-Uploader.ps1'
 $UploaderConfig = Join-Path $PSScriptRoot 'RxOTG-Uploader.config.json'
 $LogDirectory = Join-Path $PSScriptRoot 'Logs'
+# Contract with the portal Worker (docs/CONTRACT.md). The build number is NOT compared any more: a PC refuses a Worker only when the
+# contract cannot work (Worker protocol below what this PC needs, or this PC older than the Worker's minClient). A Worker without
+# a protocol field is a 1.13/R5 Worker, i.e. protocol 1.
+$RxOTGProtocol = 2
+$RxOTGMinWorkerProtocol = 1
 
 $script:BridgeProcess = $null
 $script:UploaderProcess = $null
@@ -45,7 +50,11 @@ function Test-OwnerBeforeStart {
         $cfg=Get-Content -LiteralPath $UploaderConfig -Raw -Encoding UTF8 | ConvertFrom-Json
         $r=Invoke-RestMethod -Uri ([Uri]::new([Uri]$cfg.uploadUrl,'/api/owner')) -Headers @{Authorization='Bearer '+$cfg.secret} -TimeoutSec 6
     } catch { throw 'Pemilikan portal belum dapat disemak. Semak sambungan, key dan kod Worker v2.0.' }
-    if (-not $r.ok -or $r.build -ne '2.0') { throw 'Deploy kod Worker v2.0 sebelum menjalankan RxOTG.' }
+    if (-not $r.ok) { throw 'Pemilikan portal belum dapat disemak. Semak sambungan, key dan kod Worker v2.0.' }
+    $workerProtocol = if ($null -ne $r.protocol) { [int]$r.protocol } else { 1 }
+    $workerMinClient = if ($null -ne $r.minClient) { [int]$r.minClient } else { 1 }
+    if ($workerProtocol -lt $RxOTGMinWorkerProtocol) { throw 'Kod Worker portal terlalu lama untuk pakej PC ini. Deploy kod Worker v2.0 sebelum menjalankan RxOTG.' }
+    if ($RxOTGProtocol -lt $workerMinClient) { throw 'Pakej RxOTG pada PC ini terlalu lama untuk Worker portal. Kemas kini folder operasi PC ini.' }
     # v2.0: the Worker rejects snapshots from a PC clock more than 30 s fast
     # or 90 s slow. Stop here with a clear instruction instead of failing later.
     if ($null -ne $r.serverTimeMs) {

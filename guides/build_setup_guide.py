@@ -122,7 +122,7 @@ def story_fn(story, add_section):
     A(step(6, 'Teruskan aliran biasa: deploy kod Worker 2.0 ke Worker asal, kekalkan URL, binding DB serta D1 asal. Biarkan secret UPDATE_KEY sedia ada.'))
     A(step(7, 'Masukkan URL portal asal dalam Setup. Langkah 3 menyemak portal, kemudian klik <b>Jana folder RxOTG</b> pada Langkah 4. Jalankan folder baharu hanya selepas skrin Siap dipaparkan.'))
     A(callout('Mengekalkan key bukan keseluruhan naik taraf. Kod Worker masih perlu dikemas kini. URL, binding DB, database dan kandungan editor mesti dikekalkan. Jangan cipta database pengganti. '
-              'Setup 2.0 menolak portal yang masih menggunakan kod Worker lama, jadi deploy kod Worker 2.0 dahulu. Nombor binaan kini 2.0 pada Worker dan folder operasi: folder operasi lama berhenti dengan mesej Deploy kod Worker v2.0 sebaik Worker 2.0 dipasang, jadi jana dan jalankan folder 2.0 pada waktu yang sama.'))
+              'Setup 2.0 menolak portal yang masih menggunakan kod Worker lama, jadi deploy kod Worker 2.0 dahulu. PC lama (1.13) terus berjalan secara senyap selepas Worker 2.0 dipasang, jadi folder operasi boleh dikemas kini satu PC demi satu.'))
     A(P('Jika menggunakan key lama, Bridge lama turut disalin tanpa perubahan apabila failnya tersedia dan IP QMS sepadan. Simpan folder lama sehingga ujian klinik selesai. Jika Bridge lama tiada, hentikan dan dapatkan folder operasi lengkap.'))
     A(callout('<b>Untuk kembali ke versi lama:</b> tekan Q, deploy semula kod Worker lama klinik itu, dan jalankan folder operasi lama dengan UPDATE_KEY yang sama. Tukar ketiga-tiganya bersama.'))
 

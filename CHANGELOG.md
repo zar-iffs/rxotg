@@ -27,12 +27,12 @@ The full Malay changelog shipped to clinics is `package/RxOTG-Setup-v2.0/Sistem/
 - **Editor order matches the portal.** `/editor` now lists BANTUAN FARMASI first (a main section), then CAROUSEL, PAUTAN and Maklum balas, the same order patients see.
 - **MyUbat.** The first option is now "MyUbat (ambil ubat tanpa menunggu)" (was "Perkhidmatan Nilai Tambah Farmasi"). The id `vas` and the sub-options are unchanged; a saved list or request still carrying the old wording is shown as MyUbat.
 
-- **Build 2.0 everywhere.** The internal build number is now 2.0 in the Worker, Controller, Uploader, Setup and `RxOTG-Release.json` (was 1.13). Version value and messages only, no logic change. Deploy the Worker and the PC package together.
+- **Lenient version contract (replaces the earlier "build 2.0 everywhere").** `build` is a frozen legacy marker `1.13` (1.13 launchers refuse any other value); `release` is `v2.0`. New `protocol` (2) and `minClient` (1) in `/health` and `/api/owner`; the 2.0 Controller and Uploader gate only on these. A Worker without `protocol` counts as 1. 1.13 PCs run silently against the 2.0 Worker, and a 2.0 PC runs against a 1.13 Worker. Only the queue contract (A1) and calling rules (A2) are versioned and pinned by `tools/contract.test.mjs`; extras are free to change. See docs/CONTRACT.md. A PC update is needed only when a release says the protocol number rose.
 
 - **Release file name.** ZIPs are named `RxOTG-Full-Setup-v2.0-bN-YYYYMMDD.zip` (version, revision counter, build date); the counter goes up on every rebuild. The first build with this name was `RxOTG-Full-Setup-v2.0-b2-20261204.zip` (b2). It replaces the old `RxOTG-Full-Setup-v2.0-20261126.zip`.
 
 - **Setup window layout fix (real Windows 11, 125% and up).** DPI awareness was requested after System.Windows.Forms had loaded, so .NET stayed at 96 DPI: the layout was not scaled while fonts grew (clipped labels, boxes over labels). DPI is now requested first, the scale is read from Windows, and the whole layout is multiplied once. The window is also fitted to the screen: on short screens or high scaling the page area scrolls and Kembali / Seterusnya stay visible. Layout only.
-- **Release file name:** this build is `RxOTG-Full-Setup-v2.0-b3-20261204.zip` (b3).
+- **Release file name:** this build is `RxOTG-Full-Setup-v2.0-b4-20261204.zip` (b4).
 
 ### Staff page `/tasks`
 - Lists requests with ticket status read from the QMS feed (read only, no calling from the page).

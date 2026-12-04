@@ -4,6 +4,7 @@
 
 $ConfigFile = Join-Path $PSScriptRoot 'RxOTG-Uploader.config.json'
 $RxOTGUploaderVersion = '2.0'
+$RxOTGProtocol = 2   # PC-to-Worker contract number, kept equal to the Controller's (docs/CONTRACT.md)
 $LocalStatusUrl = 'http://127.0.0.1:8080/status'
 
 if (-not (Test-Path $ConfigFile)) {

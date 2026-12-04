@@ -18,9 +18,9 @@ function snap(t = Date.now(), extra = {}) {
 }
 const post = (W, e, status, own = owner(1), key = KEY) => W.default.fetch(req('/', { method: 'POST', body: JSON.stringify({ action: 'setStatus', key, owner: own, status }) }), e, {});
 
-test('health reports build 2.0 and release v2.0', async () => {
+test('health reports build 1.13 (legacy marker), release v2.0, protocol 2 and minClient 1', async () => {
   const r = await json(await R6.default.fetch(req('/health'), env(), {}));
-  assert.equal(r.body.build, '2.0'); assert.equal(r.body.release, 'v2.0');
+  assert.equal(r.body.build, '1.13'); assert.equal(r.body.release, 'v2.0'); assert.equal(r.body.protocol, 2); assert.equal(r.body.minClient, 1);
 });
 test('patient page allows 6-character ticket input', async () => {
   const html = await (await R6.default.fetch(req('/'), env(), {})).text();
