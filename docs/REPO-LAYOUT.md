@@ -17,7 +17,8 @@ reg/                           test runners: final3.sh (everything), chain2.sh +
 reg/fixture/                   dummy test clinic "KKMU" (portal.test) and the R5 calling results; no key (written at run time)
 guides/                        build_editor_guide.py, build_setup_guide.py (PDF guides; need reportlab)
 scripts/check-secrets.ps1      run before every commit; must print OK
-docs/                          this file and SCOPE.md
+docs/                          this file, SCOPE.md and DEPLOY.md (automatic portal deploy)
+.github/workflows/deploy-portal.yml, tools/deploy/   deploys the approved Worker to the live portal (see docs/DEPLOY.md)
 ```
 
 ## Building and testing (Linux simulation)
