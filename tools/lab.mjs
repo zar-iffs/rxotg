@@ -84,6 +84,8 @@ http.createServer(async (req, res) => {
   const q = Object.fromEntries(u.searchParams);
   const out = {};
   if (u.pathname === '/call') call(q.counter, q.ticket);
+  // QMS shows a ticket on a counter again without a Served List record (seen live about 2 minutes after a call)
+  if (u.pathname === '/show') { const c = qms.counters.find(x => x.no === String(q.counter)); c.ticket = String(q.ticket); c.open = true; }
   if (u.pathname === '/done') qms.counters.find(c => c.no === q.counter).ticket = '';
   if (u.pathname === '/session') qms.sessionValid = q.valid === '1';
   if (u.pathname === '/clock') clockOffsetMs = Number(q.offsetMs || 0);
