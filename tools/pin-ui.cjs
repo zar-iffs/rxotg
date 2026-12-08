@@ -12,9 +12,11 @@ const ip = () => ({ 'cf-connecting-ip': '10.8.' + Math.floor(Math.random() * 250
   const connect = async () => { await ed.goto('https://portal.test/editor', { waitUntil: 'networkidle' }); await ed.fill('#portal-url', 'https://portal.test/'); await ed.fill('#editor-key', key); await ed.click('#connect'); await ed.waitForTimeout(2500); await ed.locator('#assist-editor>summary').click(); await ed.waitForTimeout(500); };
   await connect(); const box = ed.locator('.assist-pin');
   check('PIN section shown, not set yet', /belum ditetapkan/.test(await box.innerText()));
+  check('no PIN set: Buang PIN is hidden', (await box.locator('button:has-text("Buang")').count()) === 0);
   await box.locator('input').fill('1234'); await box.locator('button:has-text("Tetapkan")').click(); await ed.waitForTimeout(800);
   check('an easy PIN (1234) is refused with a message', /nombor mudah/.test(await ed.locator('#status').innerText().catch(() => '')) || /nombor mudah/.test(await ed.content()));
   await box.locator('input').fill('4821'); await box.locator('button:has-text("Tetapkan")').click(); await ed.waitForTimeout(1000);
+  check('PIN set: Buang PIN is shown', (await ed.locator('.assist-pin button:has-text("Buang")').count()) === 1);
   check('PIN saved and shown as set; field cleared', /sudah ditetapkan/.test(await ed.locator('.assist-pin').innerText()) && (await ed.locator('.assist-pin input').inputValue()) === '');
   await ed.locator('.assist-pin').screenshot({ path: out + '/editor-pin.png' });
   // ---- Staff phone: PIN login
@@ -53,6 +55,7 @@ const ip = () => ({ 'cf-connecting-ip': '10.8.' + Math.floor(Math.random() * 250
   // ---- remove the PIN
   await ed.locator('.assist-pin button:has-text("Buang")').click(); await ed.waitForTimeout(1000);
   check('PIN removed in the Editor', /belum ditetapkan/.test(await ed.locator('.assist-pin').innerText()));
+  check('after removing: Buang PIN is hidden again', (await ed.locator('.assist-pin button:has-text("Buang")').count()) === 0);
   const c2 = await b.newContext({ extraHTTPHeaders: ip() }); const q = await c2.newPage(); await q.goto(B + '/tasks'); await q.fill('#key', '7305'); await q.click('#lock-form button'); await q.waitForTimeout(800);
   check('removed PIN cannot sign in', await q.isVisible('#lock') && /PIN tidak sah/.test(await q.textContent('#lock-err')));
   check('no page errors', errs.length === 0, errs.join(' | '));

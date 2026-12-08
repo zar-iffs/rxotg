@@ -73,7 +73,7 @@ export function mockSnapshot(now=Date.now()) {
 export const RXOTG_WORKER_BUILD = '1.13';
 export const RXOTG_RELEASE = 'v2.0';
 // Build revision: raise on EVERY rebuilt package (b5, b6, ...). The footer, /health.label and RxOTG-Release.json all follow RXOTG_RELEASE + RXOTG_REVISION.
-export const RXOTG_REVISION = 'b6';
+export const RXOTG_REVISION = 'b7';
 export const RXOTG_LABEL = RXOTG_RELEASE + ' \u00b7 ' + RXOTG_REVISION;
 export const RXOTG_PROTOCOL = 2;
 export const RXOTG_MIN_CLIENT = 1;
