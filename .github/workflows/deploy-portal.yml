@@ -76,7 +76,8 @@ jobs:
       - name: Verify Worker hash against Baseline.sha256.txt
         working-directory: target/package/RxOTG-Setup-v2.0/Sistem/Baseline
         run: |
-          grep -E '^[0-9a-f]{64}  RxOTG-Worker\.js$' ../Baseline.sha256.txt > /tmp/worker.sha256
+          # The package keeps Windows (CRLF) line endings, so strip CR before matching.
+          tr -d '\r' < ../Baseline.sha256.txt | grep -E '^[0-9a-f]{64}  RxOTG-Worker\.js$' > /tmp/worker.sha256
           sha256sum -c /tmp/worker.sha256
           echo "Deploying commit $(git -C "$GITHUB_WORKSPACE/target" rev-parse HEAD)"
 
