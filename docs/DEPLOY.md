@@ -20,8 +20,10 @@ Merging to `main` does not deploy anything. Deploy on merge stays off until the 
 It does not touch the Launcher, Bridge, Controller, Uploader, the clinic PCs, the D1 data or `UPDATE_KEY`.
 Merging never deploys anything while deploy on merge is off.
 
-No notifications: the workflow sends no email or message to anyone, and does not contact the Cloudflare
-account owner. It only reads the public portal pages and the Worker's settings, and uploads the Worker.
+Notifications: the workflow itself sends no email or message to anyone, and never contacts the Cloudflare
+account. Deploy results reach only the GitHub owner (git-zars) through GitHub's own Actions notifications
+(the run you started, and its summary page) and this repository's pull requests. To choose email or web for
+those, use GitHub > Settings > Notifications > Actions. It only reads the public portal pages and the Worker's settings, and uploads the Worker.
 Cloudflare may send its own automatic security emails to the account (for example when an API token is
 created). Those come from Cloudflare's account settings, not from this workflow.
 
