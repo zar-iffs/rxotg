@@ -5,8 +5,8 @@ Portal: `https://rxotg.farmasikksungkai.workers.dev/` (Worker `rxotg`).
 
 ## What it does
 
-It runs when a merge to `main` changes `package/RxOTG-Setup-v2.0/Sistem/Baseline/RxOTG-Worker.js` (or
-`Baseline.sha256.txt`). You can also run it by hand: Actions > Deploy portal Worker > Run workflow.
+**For now it runs only by hand** (owner's decision, 8 Dec 2026): Actions > Deploy portal Worker > Run workflow.
+Merging to `main` does not deploy anything. Deploy on merge stays off until the first live run has gone cleanly.
 
 1. Checks the shipped Worker against `Sistem/Baseline.sha256.txt` (and Setup's own hash list). Any mismatch stops it.
 2. Reads the portal's live `/config.json` and stops if the name is not "Farmasi KK Sungkai".
@@ -18,7 +18,18 @@ It runs when a merge to `main` changes `package/RxOTG-Setup-v2.0/Sistem/Baseline
 6. Checks `/health` shows the new release and that the clinic settings in `/config.json` did not change.
 
 It does not touch the Launcher, Bridge, Controller, Uploader, the clinic PCs, the D1 data or `UPDATE_KEY`.
-Merging this workflow on its own does not deploy anything.
+Merging never deploys anything while deploy on merge is off.
+
+No notifications: the workflow sends no email or message to anyone, and does not contact the Cloudflare
+account owner. It only reads the public portal pages and the Worker's settings, and uploads the Worker.
+Cloudflare may send its own automatic security emails to the account (for example when an API token is
+created). Those come from Cloudflare's account settings, not from this workflow.
+
+## Turning on deploy on merge (later)
+
+After a clean manual live run, open `.github/workflows/deploy-portal.yml` and remove the `#` from the six
+`push:` lines under `on:`. From then on, a merge to `main` that changes `Sistem/Baseline/RxOTG-Worker.js` (or
+`Baseline.sha256.txt`) deploys automatically. Do this in its own pull request.
 
 ## One-time setup (repository secrets)
 
@@ -30,7 +41,7 @@ Merging this workflow on its own does not deploy anything.
    - `CLOUDFLARE_API_TOKEN` = the token from step 1
    - `CLOUDFLARE_ACCOUNT_ID` = the account ID from step 2
 4. First run: Actions > Deploy portal Worker > Run workflow, ref `main`, tick **dry_run**. It should finish
-   green without uploading. Then run it again without dry_run, or let the next Worker merge deploy.
+   green without uploading. When you are ready, run it again without dry_run. That is the first live run.
 
 Never put the token, the account ID or `UPDATE_KEY` in the repository, chat or screenshots.
 
