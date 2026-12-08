@@ -31,4 +31,5 @@ await step('20 one patient, 3 scripts: 2090 done 2091 done 2092', async () => { 
 await step('21 QMS re-shows 2090 then 2091 on K1', async () => { await C('/show?counter=1&ticket=2090'); await sleep(2500); await C('/show?counter=1&ticket=2091'); }, S);
 await step('22 real recall of 2083 with a QMS call record', () => C('/call?counter=1&ticket=2083'), S);
 await step('23 K1 done, QMS shows latest 2083 again (recall, no record)', async () => { await C('/done?counter=1'); await sleep(2500); await C('/show?counter=1&ticket=2083'); }, S);
+await step('24 recall of 2082 typed with random, 145 s later, no record (b9 window)', async () => { await sleep(145000); await C('/show?counter=1&ticket=2082'); }, S);
 fs.writeFileSync(new URL('./out-reshow-' + label + '.json', import.meta.url), JSON.stringify(out, null, 1));

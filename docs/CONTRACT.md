@@ -10,7 +10,7 @@ RxOTG has two halves that are deployed separately: the **Worker** (Cloudflare, o
 | `release` | same | The visible version (`v2.0`). Informational. |
 | `protocol` | same | The contract version (A1 below). Currently **2**. A Worker without it counts as 1. |
 | `minClient` | same | The lowest PC `protocol` this Worker accepts. Currently **1**, so 1.13 PCs run silently. |
-| `uiRules` | `/health` | The calling display rules version (A2 below). Currently `last-called-v5` (b8: counter card ignores QMS re-shows of an older ticket, `settleCounters`). |
+| `uiRules` | `/health` | The calling display rules version (A2 below). Currently `last-called-v6` (b8: counter card ignores QMS re-shows of an older ticket, `settleCounters`; b9: card and list share a 140 s re-show window, `effectiveCalls`, so later sightings count as recalls). |
 
 The 2.0 Controller and Uploader carry `protocol` 2 and accept Workers from protocol 1. The Controller stops only when the Worker's protocol is below what it needs, or its own protocol is below the Worker's `minClient`. Build and release are never compared.
 

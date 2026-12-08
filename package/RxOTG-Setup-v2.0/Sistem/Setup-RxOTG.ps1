@@ -14,7 +14,7 @@ $BaselineHashes = [ordered]@{
     'RxOTG-Controller.ps1' = 'd2e362ce16c003f22be07b19cd05835f427016d202110dc5a57da6cb4bb8d73b'
     'RxOTG-Uploader.config.example.json' = '70f172787f1ce2259633cf0c497c6aaa90519ac4bcfac2a5c9f1e9729b37a242'
     'RxOTG-Uploader.ps1' = 'd7b61178d024422c396475c7664f582267dfe45f2e474b93c27e0b57fcf62aa3'
-    'RxOTG-Worker.js' = '955a43f026df17e8ef940832d6e39aea0356116cd81e98a35ce9cf80e5afefca'
+    'RxOTG-Worker.js' = '01bb54aa04592bc324718a0921e7650839337a43fd67d39522712c6d85577718'
     'Start-RxOTG-Controller.bat' = '53bc8c2749745f9c1ec1ebb907f22aa270ee8e208c69540182fba60c6b7770dd'
 }
 
