@@ -1,0 +1,165 @@
+# Deploys the approved Worker build to the live portal.
+# Runs when the shipped Worker file changes on main, or by hand (Actions > Deploy portal Worker > Run workflow).
+# It uploads package/RxOTG-Setup-v2.0/Sistem/Baseline/RxOTG-Worker.js after Setup's own clinic conversion
+# (name, ticket series, feedback link taken from the live portal), and nothing else.
+# Setup, guides and docs: docs/DEPLOY.md. Rollback: run by hand with "ref" set to the previous good commit.
+name: Deploy portal Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - package/RxOTG-Setup-v2.0/Sistem/Baseline/RxOTG-Worker.js
+      - package/RxOTG-Setup-v2.0/Sistem/Baseline.sha256.txt
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, tag or branch to deploy (use an older commit to roll back)
+        required: true
+        default: main
+      dry_run:
+        description: Build and check everything, but do not upload
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-portal
+  cancel-in-progress: false
+
+env:
+  PORTAL_URL: https://rxotg.farmasikksungkai.workers.dev
+  WORKER_NAME: rxotg
+  EXPECTED_FACILITY: Farmasi KK Sungkai
+  WRANGLER_VERSION: 4.171.1
+  SISTEM: target/package/RxOTG-Setup-v2.0/Sistem
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check repository secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. See docs/DEPLOY.md. Nothing was deployed."
+            exit 1
+          fi
+
+      # Deploy tooling always comes from this workflow's commit, so rollback to an older commit still works.
+      - name: Check out deploy tooling
+        uses: actions/checkout@v4
+        with:
+          path: tooling
+          persist-credentials: false
+          sparse-checkout: tools/deploy
+
+      - name: Check out the build to deploy
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.sha }}
+          path: target
+          persist-credentials: false
+
+      - name: Verify Worker hash against Baseline.sha256.txt
+        working-directory: target/package/RxOTG-Setup-v2.0/Sistem/Baseline
+        run: |
+          grep -E '^[0-9a-f]{64}  RxOTG-Worker\.js$' ../Baseline.sha256.txt > /tmp/worker.sha256
+          sha256sum -c /tmp/worker.sha256
+          echo "Deploying commit $(git -C "$GITHUB_WORKSPACE/target" rev-parse HEAD)"
+
+      - name: Read live portal (current clinic settings and version)
+        run: |
+          curl -fsS --retry 3 -m 20 "$PORTAL_URL/config.json" -o /tmp/live-config.json
+          curl -fsS --retry 3 -m 20 "$PORTAL_URL/health" -o /tmp/live-health.json
+          echo "Live before deploy: $(cat /tmp/live-health.json)"
+
+      - name: Build clinic Worker with Setup's conversion
+        id: build
+        shell: pwsh
+        run: |
+          $out = & ./tooling/tools/deploy/Build-PortalWorker.ps1 -Sistem "$env:SISTEM" -LiveConfig /tmp/live-config.json `
+            -ExpectedFacility "$env:EXPECTED_FACILITY" -OutFile "$env:RUNNER_TEMP/dist/worker.js"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $out | Where-Object { $_ -match '^(expected_release|expected_revision|built_sha256)=' } | Add-Content $env:GITHUB_OUTPUT
+
+      - name: Read live Worker runtime settings from Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          code=$(curl -sS -m 30 -o /tmp/settings.json -w '%{http_code}' \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$WORKER_NAME/settings")
+          if [ "$code" != "200" ]; then
+            echo "::error::Cloudflare returned HTTP $code reading Worker '$WORKER_NAME'. Check the token permissions and account id (docs/DEPLOY.md)."
+            exit 1
+          fi
+          node tooling/tools/deploy/wrangler-config.mjs /tmp/settings.json "$WORKER_NAME" worker.js "$RUNNER_TEMP/dist/wrangler.json"
+
+      - name: Check upload (dry run)
+        working-directory: ${{ runner.temp }}/dist
+        run: |
+          npx --yes "wrangler@$WRANGLER_VERSION" deploy --config wrangler.json --dry-run --outdir dry
+          cmp dry/worker.js worker.js
+          echo "Upload is byte-identical to the built Worker."
+
+      - name: Deploy
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        working-directory: ${{ runner.temp }}/dist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          REL: ${{ steps.build.outputs.expected_release }}
+          REV: ${{ steps.build.outputs.expected_revision }}
+        run: |
+          commit=$(git -C "$GITHUB_WORKSPACE/target" rev-parse --short HEAD)
+          npx --yes "wrangler@$WRANGLER_VERSION" deploy --config wrangler.json --message "RxOTG $REL $REV from $commit"
+
+      - name: Check live portal after deploy
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        env:
+          REL: ${{ steps.build.outputs.expected_release }}
+          REV: ${{ steps.build.outputs.expected_revision }}
+        run: |
+          for i in $(seq 1 12); do
+            curl -fsS -m 20 "$PORTAL_URL/health" -o /tmp/after-health.json || true
+            if node -e 'const h=require("/tmp/after-health.json");process.exit(h.ok&&h.release===process.env.REL&&(!process.env.REV||h.revision===process.env.REV)?0:1)' 2>/dev/null; then
+              break
+            fi
+            sleep 10
+          done
+          echo "Live after deploy: $(cat /tmp/after-health.json 2>/dev/null)"
+          node -e 'const h=require("/tmp/after-health.json");process.exit(h.ok&&h.release===process.env.REL&&(!process.env.REV||h.revision===process.env.REV)?0:1)' \
+            || { echo "::error::Portal /health does not show $REL $REV. Roll back: run this workflow by hand with ref = the previous good commit."; exit 1; }
+          curl -fsS -m 20 "$PORTAL_URL/config.json" -o /tmp/after-config.json
+          node -e '
+            const a=require("/tmp/live-config.json"), b=require("/tmp/after-config.json");
+            const f=c=>JSON.stringify([c.facilityName,c.counterMode,c.counters,c.ticketSeries,(c.links||[]).find(l=>l.id==="feedback")?.url]);
+            if (f(a)!==f(b)) { console.log("::error::Clinic settings changed: "+f(a)+" -> "+f(b)); process.exit(1); }
+            console.log("Clinic settings unchanged: "+f(b));'
+
+      - name: Summary
+        if: always()
+        env:
+          REL: ${{ steps.build.outputs.expected_release }}
+          REV: ${{ steps.build.outputs.expected_revision }}
+          SHA: ${{ steps.build.outputs.built_sha256 }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          {
+            echo "### Portal Worker deploy"
+            echo "- Portal: $PORTAL_URL"
+            echo "- Commit: \`$(git -C "$GITHUB_WORKSPACE/target" rev-parse HEAD 2>/dev/null)\`"
+            echo "- Build: $REL $REV, uploaded file sha256 \`$SHA\`"
+            echo "- Dry run: $DRY"
+            echo "- Rollback: Actions > Deploy portal Worker > Run workflow, set **ref** to the previous good commit."
+          } >> "$GITHUB_STEP_SUMMARY"
