@@ -1,7 +1,7 @@
 {
   "protocol": 2,
   "minClient": 1,
-  "uiRules": "last-called-v4",
+  "uiRules": "last-called-v6",
   "a1": {
     "worker: owner lease, commitOwned, setStatus upload, read-back": "bf0c9917e3e07261c45c175ea4fb8f92e4998c31582ed9c1355a9a3f74d44e6c",
     "worker: normaliseSnapshot and stale limit": "5feca34a6676c8a5c932e72ba3f090528c55b89186c70ca9f31b3cad3d60a9a8",
@@ -10,8 +10,8 @@
     "bridge: whole file (status builder, mapping, calls)": "a0682c997b0d1dd2685c4398e989b8b2276e5ecf18956ca92d7ef95945464f5c"
   },
   "a2": {
-    "queue.js: normaliseSnapshot, ticketState (called/near/waiting/missed)": "e15d60f49aded07fe6425503ecb4804458729cde656f0316e5b3eeec2f97d172",
+    "queue.js: normaliseSnapshot, ticketState (called/near/waiting/missed)": "9f502a30d80a0cb99cecdf029cc16a8761b057c5e3ad4c6dd9562cc07c07ce1d",
     "counter-focus.js: automatic counter and the 12 s idle rule": "17f9d6f474be66a48e9a122d7bf7d2a67c845f4bed2f27767101947741ea2542",
-    "app.js: last-called list (callsForDisplay)": "3f8f8a34ae2e224e0def7884804eb4e66a9a7025b1d7c529ed4aa0efc54de418"
+    "app.js: last-called list (callsForDisplay)": "26795f928999a2f2e8d669316bbefa643e7f4f843a3b6f6dc68b3b37b4930e1d"
   }
 }
