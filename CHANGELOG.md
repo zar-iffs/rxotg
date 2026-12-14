@@ -6,6 +6,12 @@ The full Malay changelog shipped to clinics is `package/RxOTG-Setup-v2.0/Sistem/
 
 - **SEC-001, staff PIN.** PINs must be exactly 6 digits (4-5 digit PINs set earlier are refused at login until a new one is set; the Editor shows this). A PIN locks after 20 wrong tries from any number of callers until a new PIN is set; tokens already issued keep working and the Editor key stays the fallback. Every try is written before it is checked (per-caller limit and per-PIN count), so parallel guesses cannot exceed either limit. The global "30 wrong tries in 15 minutes" cap is gone (it let anyone lock staff out).
 - **SEC-003, assistance requests.** A ticket number is now required and must belong to today's live queue: called, served, or waiting at most 300 numbers ahead of the highest number seen in its series (a series not called yet today accepts its first 300 numbers). If the queue status is stale or missing the patient is sent to the counter. One open request per ticket per day (a new one is allowed once the old one is done). The per-caller limit (3 per 10 minutes) now counts before checking, so parallel posts cannot exceed it; refused tries do not extend the wait. The daily cap is now a 120-request safety ceiling.
+- **SEC-005.** HTML responses (patient page, `/editor`, `/tasks`) send `Content-Security-Policy: frame-ancestors 'none'` and `X-Frame-Options: DENY`.
+- **SEC-006.** "Ingat peranti" is unticked by default; staff tokens last 8 hours (was 12); Editor has "Log keluar semua peranti" (rotates the PIN version, PIN unchanged; Editor key only).
+- **SEC-007.** `actions/checkout` pinned to the v4.4.0 commit; the deploy job uses the `portal-kk-sungkai` environment (add a required reviewer); DEPLOY.md now asks for a custom token with Account > Workers Scripts: Edit and no zones.
+- **SEC-008.** Dev dependency `ws` 8.18.0 -> 8.23.2 (npm audit clean).
+- **SEC-010.** Weekly task log CSV also neutralises values starting with tab, CR, LF or spaces before a formula character.
+- Not done by owner decision: SEC-002 (accepted risk to 14 Mar 2027), SEC-004 (rejected), SEC-009 (skipped).
 - No change to calling logic, Launcher, Bridge, Controller or Uploader. PCs need nothing; only the Worker is redeployed.
 
 ## 2.0 (candidate, not yet rolled out), based on v13 R5

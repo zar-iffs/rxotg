@@ -4,6 +4,10 @@
 - PIN dikunci selepas 20 cubaan salah (dari mana-mana peranti) sehingga PIN baharu ditetapkan di Editor. Peranti yang sudah masuk kekal masuk. Setiap cubaan dikira sebelum disemak, jadi cubaan serentak tidak dapat melepasi had.
 - Minta bantuan: nombor tiket kini wajib dan mesti ada dalam giliran hari ini (sudah dipanggil, sudah dilayan, atau menunggu tidak lebih 300 nombor di hadapan). Satu tiket hanya satu permintaan terbuka. Jika sistem giliran tidak dikemas kini, pesakit diminta ke kaunter. Had harian kini 120 (had keselamatan sahaja); had 3 setiap 10 minit bagi setiap pemanggil kini tidak boleh dilepasi dengan permintaan serentak.
 - Tiada perubahan pada logik panggilan, Launcher, Bridge, Controller atau Uploader. PC klinik tidak perlu dikemas kini; hanya Worker perlu dideploy.
+- /tasks dan peranti staf: Ingat peranti kini tidak ditanda secara lalai dan diingat 8 jam (dahulu 12 jam). Butang baharu Log keluar semua peranti di Editor (bahagian Bantuan farmasi) melog keluar semua peranti staf tanpa menukar PIN.
+- Halaman pesakit, /editor dan /tasks tidak boleh lagi dipaparkan di dalam laman web lain (perlindungan klik tersembunyi).
+- Log tugasan mingguan: perlindungan formula Excel juga meliputi nilai yang bermula dengan tab, baris baharu atau ruang.
+- Deploy automatik: tindakan GitHub dikunci pada versi tetap, dan panduan token Cloudflare kini hanya Workers Scripts: Edit tanpa zon (lihat docs/DEPLOY.md).
 - Nama pakej: RxOTG-Full-Setup-v2.0-b10-20261214.zip.
 
 RxOTG 2.0 - 26 November 2026 (calon, belum dirollout)

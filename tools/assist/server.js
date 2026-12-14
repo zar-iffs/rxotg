@@ -134,7 +134,7 @@ function assistDefaultOptions(){return [
   catch{await db.prepare('ALTER TABLE rxotg_staff_pin ADD COLUMN digits INTEGER').run();await db.prepare('ALTER TABLE rxotg_staff_pin ADD COLUMN fails INTEGER NOT NULL DEFAULT 0').run();}
   assistPinReady.add(db);
  }
- // Accepts the Editor key (as in 2.0) or a staff token from /api/staff-login. A token is valid for /api/tasks only, for 12 hours, and dies when the PIN is changed or removed.
+ // Accepts the Editor key (as in 2.0) or a staff token from /api/staff-login. A token is valid for /api/tasks only, for 8 hours, and dies when the PIN is changed or removed.
  async function assistStaffAuth(request,env){
   const auth=request.headers.get('authorization')||'';
   if(auth.startsWith('Bearer st1.')){
@@ -168,7 +168,7 @@ function assistDefaultOptions(){return [
    }
    if(!assistSame(await assistPinHash(b.pin,row.salt),row.hash))return assistFail('PIN tidak sah.',401);
    await env.DB.batch([env.DB.prepare('UPDATE rxotg_staff_pin SET fails=0 WHERE id=1 AND version=?1').bind(row.version),env.DB.prepare('DELETE FROM rxotg_staff_fail WHERE rowid=?1').bind(mine.r)]);
-   const exp=nowMs+12*3600000,head='st1.'+exp+'.'+row.version;
+   const exp=nowMs+8*3600000,head='st1.'+exp+'.'+row.version;
    return reply({ok:true,token:head+'.'+await assistHmac(env,head),expiresAt:exp});
   }catch{return assistFail('Tidak dapat menyemak PIN sekarang. Cuba lagi atau guna key Editor.',503);}
  }
@@ -181,6 +181,8 @@ function assistDefaultOptions(){return [
    if(request.method!=='PUT')return assistFail('Method not allowed',405);
    const b=await assistBody(request,512);if(!b||!('pin' in b))return assistFail('Data tidak sah.',400);
    if(b.pin===null){await env.DB.prepare('DELETE FROM rxotg_staff_pin WHERE id=1').run();return reply({ok:true,set:false});}
+   // SEC-006: log every remembered device out without changing the PIN (a new version invalidates all staff tokens)
+   if(b.pin==='logout-all'){const r=await env.DB.prepare('UPDATE rxotg_staff_pin SET version=?1 WHERE id=1').bind(Date.now().toString(36)+assistHex(crypto.getRandomValues(new Uint8Array(4)))).run();return reply({ok:true,set:true,loggedOut:r.meta?.changes===1});}
    if(!assistPinOk(b.pin))return assistFail('PIN mesti 6 digit dan bukan nombor mudah (cth. 000000, 123456, 654321).',400,'pin');
    const salt=assistHex(crypto.getRandomValues(new Uint8Array(16))),version=Date.now().toString(36)+assistHex(crypto.getRandomValues(new Uint8Array(4)));
    await env.DB.prepare('INSERT OR REPLACE INTO rxotg_staff_pin (id,salt,hash,version,digits,fails) VALUES (1,?1,?2,?3,6,0)').bind(salt,await assistPinHash(b.pin,salt),version).run();
@@ -211,7 +213,7 @@ function assistDefaultOptions(){return [
   }catch{return assistFail('Tidak dapat mengakses permintaan. Cuba semula.',503);}
  }
  async function assistRoute(request,env,path){
-  if(path==='/tasks'){if(!['GET','HEAD'].includes(request.method))return assistFail('Method not allowed',405);return new Response(request.method==='HEAD'?null:ASSIST_TASKS_HTML,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-robots-tag':'noindex'}});}
+  if(path==='/tasks'){if(!['GET','HEAD'].includes(request.method))return assistFail('Method not allowed',405);return new Response(request.method==='HEAD'?null:ASSIST_TASKS_HTML,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-robots-tag':'noindex','content-security-policy':"frame-ancestors 'none'",'x-frame-options':'DENY'}});}
   if(path==='/api/request'){if(request.method!=='POST')return assistFail('Method not allowed',405);try{return await assistSubmit(request,env);}catch{return assistFail('Permintaan tidak dapat dihantar sekarang. Sila ke kaunter.',503);}}
   if(path==='/api/staff-login'){if(request.method!=='POST')return assistFail('Method not allowed',405);return assistStaffLogin(request,env);}
   if(path==='/api/staff-pin')return assistStaffPin(request,env);

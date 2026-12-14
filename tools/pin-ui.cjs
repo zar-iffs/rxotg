@@ -23,13 +23,14 @@ const ip = () => ({ 'cf-connecting-ip': '10.8.' + Math.floor(Math.random() * 250
   const ctx = await b.newContext({ ...devices['iPhone 13'], extraHTTPHeaders: ip() }); const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(B + '/tasks'); await pg.waitForTimeout(300);
   await pg.screenshot({ path: out + '/tasks-lock.png' });
-  check('lock page offers PIN or key and remember-device (ticked)', await pg.locator('#remember').isChecked() && /PIN/.test(await pg.locator('#lock').innerText()));
+  check('lock page offers PIN or key; remember-device is unticked by default (SEC-006)', !(await pg.locator('#remember').isChecked()) && /8 jam/.test(await pg.locator('#lock').innerText()) && /PIN/.test(await pg.locator('#lock').innerText()));
+  await pg.check('#remember');
   await pg.fill('#key', '111193'); await pg.click('#lock-form button'); await pg.waitForTimeout(800);
   check('wrong PIN: message, stays locked', /PIN tidak sah/.test(await pg.textContent('#lock-err')) && await pg.isVisible('#lock'));
   await pg.fill('#key', '482193'); await pg.click('#lock-form button'); await pg.waitForTimeout(1500);
   check('right PIN opens the list', await pg.isVisible('#app') && !(await pg.isVisible('#lock')));
   const stored = await pg.evaluate(() => ({ ls: localStorage.getItem('rxotg_staff_token'), ss: sessionStorage.getItem('rxotg_key') }));
-  check('device remembered: token (not the PIN or the key) kept for 12 h', /^\{"t":"st1\./.test(stored.ls || '') && !(stored.ls || '').includes('482193') && !(stored.ls || '').includes(key) && !stored.ss);
+  check('device remembered: token (not the PIN or the key) kept for 8 h', /^\{"t":"st1\./.test(stored.ls || '') && !(stored.ls || '').includes('482193') && !(stored.ls || '').includes(key) && !stored.ss);
   check('PIN is not in the URL or page', !pg.url().includes('482193') && !(await pg.content()).includes('482193'));
   await pg.reload(); await pg.waitForTimeout(1500); check('reload: still in, no PIN asked', await pg.isVisible('#app'));
   const p2 = await ctx.newPage(); await p2.goto(B + '/tasks'); await p2.waitForTimeout(1200); check('new tab on the same device: in without asking', await p2.isVisible('#app')); await p2.close();

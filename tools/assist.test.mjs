@@ -273,12 +273,12 @@ test('PIN: only the Editor key can set it; weak or malformed PINs are refused; i
   const row = e.DB.db.prepare('SELECT * FROM rxotg_staff_pin').get(); assert.ok(row.hash.length === 64 && row.salt.length === 32 && !JSON.stringify(row).includes('482193'));
   const salt1 = row.salt; await pinPut(e, '482193'); assert.notEqual(e.DB.db.prepare('SELECT salt FROM rxotg_staff_pin').get().salt, salt1);
 });
-test('PIN login gives a 12-hour token that opens /tasks only; Editor key still works', async () => {
+test('PIN login gives an 8-hour token (SEC-006) that opens /tasks only; Editor key still works', async () => {
   const e = env(); assert.equal((await login(e, '482193')).status, 401);   // no PIN yet
   await pinPut(e, '482193'); await submit(e, good(), 'p1');
   assert.equal((await login(e, '111193')).status, 401); assert.equal((await login(e, 482193)).status, 400);
   const l = await login(e, '482193'); assert.equal(l.status, 200); assert.match(l.body.token, /^st1\.\d+\.[0-9a-z]+\.[0-9a-f]{64}$/);
-  assert.ok(Math.abs(l.body.expiresAt - (Date.now() + 12 * 3600000)) < 60000);
+  assert.ok(Math.abs(l.body.expiresAt - (Date.now() + 8 * 3600000)) < 60000);
   const list = await withTok(e, l.body.token, '/api/tasks'); assert.equal(list.status, 200); assert.equal(list.body.requests.length, 1);
   const up = await withTok(e, l.body.token, '/api/tasks/update', { method: 'POST', body: JSON.stringify({ id: list.body.requests[0].id, status: 'diurus', handledBy: 'Aini' }) }); assert.equal(up.status, 200);
   for (const [path, opt] of [['/api/link-editor', {}], ['/api/link-editor', { method: 'PUT', body: '{}' }], ['/api/staff-pin', {}], ['/api/staff-pin', { method: 'PUT', body: '{"pin":null}' }]]) assert.equal((await withTok(e, l.body.token, path, opt)).status, 401, path);
@@ -386,4 +386,19 @@ test('a 2.0 table without the remark column is upgraded in place', async () => {
   e.DB.db.exec("INSERT INTO rxotg_requests (id,ref,created_at,type,status) VALUES ('o1','ABCDEF',datetime('now'),'enquiry','baru')");
   const l = await staff(e, '/api/tasks'); assert.equal(l.status, 200); assert.equal(l.body.requests[0].remark, null); assert.equal(l.body.requests[0].ref, 'ABCDEF');
   assert.equal((await staff(e, '/api/tasks/update', { method: 'POST', body: JSON.stringify({ id: 'o1', status: 'selesai', remark: 'ok' }) })).status, 200);
+});
+
+// ---- SEC-005 / SEC-006 ----
+test('SEC-005: /tasks, /editor and the patient page refuse to be framed; scripts and images are unchanged', async () => {
+  const e = env();
+  for (const p of ['/tasks', '/editor', '/', '/index.html']) { const r = await call(e, p); assert.equal(r.status, 200, p); assert.equal(r.headers.get('x-frame-options'), 'DENY', p); assert.equal(r.headers.get('content-security-policy'), "frame-ancestors 'none'", p); }
+  for (const p of ['/app.js', '/styles.css', '/favicon.svg']) { const r = await call(e, p); assert.equal(r.headers.get('x-frame-options'), null, p); }
+});
+test('SEC-006: "Log keluar semua peranti" ends every staff token but keeps the PIN; only the Editor key can do it', async () => {
+  const e = env(); await pinPut(e, '482193'); const tok = (await login(e, '482193')).body.token;
+  assert.equal((await withTok(e, tok, '/api/staff-pin', { method: 'PUT', body: JSON.stringify({ pin: 'logout-all' }) })).status, 401);
+  const r = await pinPut(e, 'logout-all'); assert.equal(r.status, 200); assert.equal(r.body.loggedOut, true);
+  assert.equal((await withTok(e, tok, '/api/tasks')).status, 401); assert.equal((await staff(e, '/api/staff-pin')).body.set, true);
+  assert.equal((await login(e, '482193', '2.2.2.9')).status, 200);   // same PIN still works
+  const none = env(); assert.equal((await pinPut(none, 'logout-all')).body.loggedOut, false);
 });

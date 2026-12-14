@@ -35,14 +35,22 @@ After a clean manual live run, open `.github/workflows/deploy-portal.yml` and re
 
 ## One-time setup (repository secrets)
 
-1. Cloudflare dashboard > My Profile > API Tokens > Create Token > template **Edit Cloudflare Workers**.
-   Under Account Resources choose only the account that owns the portal. Under Zone Resources choose
-   "All zones from an account" for that same account. Create it and copy the token (shown once).
+1. Cloudflare dashboard > My Profile > API Tokens > Create Token > **Create Custom Token** (narrowed in b10, audit SEC-007).
+   Permissions: **Account > Workers Scripts > Edit** only. Account Resources: only the account that owns the portal.
+   No zone permissions and no zone resources: the portal runs on workers.dev, so the token needs no zone.
+   Create it and copy the token (shown once). If a live run ever fails with an authentication or permission
+   error, add **Account > Account Settings > Read** to the same token and run again; do not go back to "All zones".
+   After the new token works, delete the old "Edit Cloudflare Workers" token in Cloudflare.
 2. Cloudflare dashboard > Workers & Pages: copy the **Account ID** (right-hand side of the overview page).
-3. GitHub > `zar-iffs/rxotg` > Settings > Secrets and variables > Actions > New repository secret:
+3. GitHub > `zar-iffs/rxotg` > Settings > Environments > **portal-kk-sungkai** (create it if it is not there):
+   tick **Required reviewers** and add `git-zars`, and limit deployment branches to `main`. Every run then waits
+   for your approval on the run page before it can read the secrets. Put the two secrets below in this environment
+   (Environment secrets), then delete the repository-level copies.
+   Until you do this, repository secrets still work and the environment is created without protection on the first run.
+4. The two secrets (environment secrets as above, or repository secrets while setting up):
    - `CLOUDFLARE_API_TOKEN` = the token from step 1
    - `CLOUDFLARE_ACCOUNT_ID` = the account ID from step 2
-4. First run: Actions > Deploy portal Worker > Run workflow, ref `main`, tick **dry_run**. It should finish
+5. First run: Actions > Deploy portal Worker > Run workflow, ref `main`, tick **dry_run**. It should finish
    green without uploading. When you are ready, run it again without dry_run. That is the first live run.
 
 Never put the token, the account ID or `UPDATE_KEY` in the repository, chat or screenshots.
