@@ -4,6 +4,7 @@ const key = fs.readFileSync(process.argv[2], 'utf8').trim(), out = process.argv[
 const B = 'http://127.0.0.1:8787'; const res = [];
 const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : 'FAIL ') + n + (d ? ' - ' + d : '')); };
 (async () => {
+  await fetch('http://127.0.0.1:8799/live?on=1&reset=1');   // live queue + empty request list (SEC-003)
   const b = await chromium.launch(); const ed = await b.newPage({ viewport: { width: 1100, height: 900 } }); const errs = []; ed.on('pageerror', e => errs.push(e.message));
   ed.on('dialog', d => d.accept());
   await ed.route('https://portal.test/**', async route => { const u = route.request().url().replace('https://portal.test', B); const resp = await route.fetch({ url: u }); await route.fulfill({ response: resp }); });
@@ -71,7 +72,7 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   check('name field, sound and lock share one row and height', wy === sy && sy === ly && wh === sh && sh === lh && wh === 42, [wy, sy, ly, wh, sh, lh].join());
   check('sound and lock are icon-only with tooltips', (await sp.locator('#sound svg').count()) === 1 && (await sp.locator('#lockbtn svg').count()) === 1 && !(await sp.locator('#sound').innerText()).trim() && !!(await sp.getAttribute('#sound', 'title')) && !!(await sp.getAttribute('#lockbtn', 'title')));
   await sp.click('#sound'); check('sound button shows active state', (await sp.locator('#sound').getAttribute('aria-pressed')) === 'true' && (await sp.locator('#sound').getAttribute('class')).includes('on'));
-  const more = [{ type: 'vas', sub: undefined, ticket: '2071', name: 'Encik Ramli', note: 'Mahu daftar Locker4U' }, { type: 'med_check', name: 'Pn Mei', note: '' }];
+  const more = [{ type: 'vas', sub: undefined, ticket: '2071', name: 'Encik Ramli', note: 'Mahu daftar Locker4U' }, { type: 'med_check', ticket: '2072', name: 'Pn Mei', note: '' }];
   const lst = (await (await fetch(B + '/api/promo-content')).json()).content.assistance.options;
   for (const [i, m] of more.entries()) { const o = lst.find(z => z.label.startsWith(i ? 'Semakan ubat' : 'MyUbat')); const body = { consent: true, ...m, type: o.id, sub: o.subs[0] && o.subs[0].id }; await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.6.' + i + '.' + (Date.now() % 250) }, body: JSON.stringify(body) }); }
   await sp.setViewportSize({ width: 1000, height: 800 }); await sp.reload(); await sp.waitForTimeout(1500); await sp.screenshot({ path: out + '/staff-list.png' });
@@ -81,7 +82,7 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   check('phone: tools row spans the header, name field takes the free width', wb.width > 150 && hb.width > 300 && (await tp.evaluate(() => document.documentElement.scrollWidth <= innerWidth)), JSON.stringify({ w: wb.width, h: hb.width }));
   await tp.screenshot({ path: out + '/tasks-phone.png' });
   // ---- staff remark between Ambil and Selesai
-  { const o2 = lst2.find(z => z.label.startsWith('Pertanyaan ubat')); await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.4.4.' + (Date.now() % 250) }, body: JSON.stringify({ consent: true, type: o2.id, name: 'Remark Test' }) });
+  { const o2 = lst2.find(z => z.label.startsWith('Pertanyaan ubat')); await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.4.4.' + (Date.now() % 250) }, body: JSON.stringify({ consent: true, type: o2.id, ticket: '2073', name: 'Remark Test' }) });
     await sp.reload(); await sp.waitForTimeout(1500); const cardR = () => sp.locator('.card', { hasText: 'Remark Test' }).first();
     check('new request has no remark field before Ambil', (await cardR().locator('input.remark').count()) === 0);
     await cardR().locator('button:has-text("Ambil")').click(); await sp.waitForTimeout(900);

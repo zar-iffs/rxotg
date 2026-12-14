@@ -78,6 +78,16 @@ const workerServer = http.createServer(async (req, res) => {
 });
 workerServer.listen(8787, '127.0.0.1');
 
+// Live queue for page tests that send assistance requests (requests need a ticket in today's live queue, SEC-003).
+// Writes the stored status directly, as an upload would; only switched on by /live?on=1, never during calling-parity runs.
+let liveTimer = null;
+function writeLive() {
+  const iso = new Date(Date.now()).toISOString();
+  env.DB.db.exec('CREATE TABLE IF NOT EXISTS rxotg_status (id INTEGER PRIMARY KEY, status_json TEXT NOT NULL, received_at TEXT NOT NULL)');
+  const st = { observedAt: iso, lastUpdated: iso, counterMapping: 'physical', queueSession: 'lab', counters: [{ id: '1', open: true, current: '2060', lastCalled: null, lastCalledAt: null }], calls: [{ ticket: '2060', counterId: '1', calledAt: iso, timeKind: 'called' }], servedTickets: [], historyComplete: true, waitingTickets: [] };
+  env.DB.db.prepare('INSERT OR REPLACE INTO rxotg_status (id,status_json,received_at) VALUES (1,?,?)').run(JSON.stringify(st), iso);
+}
+const hasRequests = () => env.DB.db.prepare("SELECT name FROM sqlite_master WHERE name='rxotg_requests'").all().length > 0;
 // ---------- control ----------
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://127.0.0.1');
@@ -88,6 +98,9 @@ http.createServer(async (req, res) => {
   if (u.pathname === '/show') { const c = qms.counters.find(x => x.no === String(q.counter)); c.ticket = String(q.ticket); c.open = true; }
   if (u.pathname === '/done') qms.counters.find(c => c.no === q.counter).ticket = '';
   if (u.pathname === '/session') qms.sessionValid = q.valid === '1';
+  if (u.pathname === '/live') { clearInterval(liveTimer); liveTimer = null; if (q.on === '1') { writeLive(); liveTimer = setInterval(writeLive, 10000); liveTimer.unref(); } if (q.reset === '1' && hasRequests()) env.DB.db.exec('DELETE FROM rxotg_requests'); }
+  // a request stored before tickets were required (no ticket number)
+  if (u.pathname === '/legacy-request' && hasRequests()) env.DB.db.prepare("INSERT INTO rxotg_requests (id,ref,created_at,type,status,name,type_label) VALUES (?,?,?,?,'baru',?,?)").run('legacy-' + realNow(), 'LAMA-01', new Date(Date.now()).toISOString(), 'enquiry', q.name || null, 'Pertanyaan am dan lain-lain');
   if (u.pathname === '/clock') clockOffsetMs = Number(q.offsetMs || 0);
   if (u.pathname === '/worker') await loadWorker(q.file);
   if (u.pathname === '/served-bulk') { for (let i = 0; i < Number(q.n); i++) qms.served.push({ ticket: String(Number(q.start) + i), counter: '1', time: myt(realNow() - Number(q.ago || 1) * 1000 - i * 1000) }); }

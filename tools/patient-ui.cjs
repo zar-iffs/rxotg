@@ -3,6 +3,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const key = fs.readFileSync(process.argv[2], 'utf8').trim(), out = process.argv[3] || '.'; const B = 'http://127.0.0.1:8787'; const res = [];
 const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : 'FAIL ') + n + (d ? ' - ' + d : '')); };
 (async () => {
+  await fetch('http://127.0.0.1:8799/live?on=1&reset=1');   // live queue + empty request list (SEC-003)
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(B + '/', { waitUntil: 'networkidle' }); await pg.waitForTimeout(800);
   check('help card is on the portal', await pg.isVisible('#assist-open'));
@@ -33,7 +34,7 @@ const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : '
   check('staff list has exactly what the patient entered', row && row.type === 'device_check' && row.device_kind === 'inhaler' && row.ticket === '2064' && row.name === 'Aini' && !row.phone && row.note === 'Cara guna inhaler' && row.status === 'baru');
   await pg.click('.assist-ok button'); await pg.waitForTimeout(200); check('Tutup closes the dialog', !(await pg.isVisible('#assist-dialog')));
   await pg.click('#assist-open'); await pg.waitForTimeout(200); check('re-opening starts with a clean form', (await pg.inputValue('#assist-name')) === '' && (await pg.locator('input[name=type]:checked').count()) === 0);
-  for (let i = 0; i < 3; i++) { await pg.check('input[name=type][value=enquiry]'); await pg.check('#assist-consent'); await submit(); await pg.waitForTimeout(600); if (await pg.isVisible('.assist-ok button')) { await pg.click('.assist-ok button'); await pg.click('#assist-open'); await pg.waitForTimeout(200); } }
+  for (let i = 0; i < 3; i++) { await pg.fill('#assist-ticket', String(2090 + i)); await pg.check('input[name=type][value=enquiry]'); await pg.check('#assist-consent'); await submit(); await pg.waitForTimeout(600); if (await pg.isVisible('.assist-ok button')) { await pg.click('.assist-ok button'); await pg.click('#assist-open'); await pg.waitForTimeout(200); } }
   check('too many requests from one phone get a polite refusal', /Terlalu banyak/.test((await pg.textContent('#assist-dialog')) || ''));
   await pg.screenshot({ path: out + '/patient-limit.png' });
   check('no script errors', errs.length === 0, errs.join('|'));

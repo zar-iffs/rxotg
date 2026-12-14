@@ -1,4 +1,12 @@
-﻿RxOTG 2.0 - 26 November 2026 (calon, belum dirollout)
+﻿RxOTG 2.0 b10 - 14 Disember 2026 (keselamatan, belum dideploy)
+
+- PIN staf kini mesti 6 digit. PIN 4 atau 5 digit yang sedia ada tidak lagi diterima: tetapkan PIN 6 digit baharu di Editor (bahagian Bantuan farmasi). Sementara itu staf boleh masuk /tasks dengan key editor.
+- PIN dikunci selepas 20 cubaan salah (dari mana-mana peranti) sehingga PIN baharu ditetapkan di Editor. Peranti yang sudah masuk kekal masuk. Setiap cubaan dikira sebelum disemak, jadi cubaan serentak tidak dapat melepasi had.
+- Minta bantuan: nombor tiket kini wajib dan mesti ada dalam giliran hari ini (sudah dipanggil, sudah dilayan, atau menunggu tidak lebih 300 nombor di hadapan). Satu tiket hanya satu permintaan terbuka. Jika sistem giliran tidak dikemas kini, pesakit diminta ke kaunter. Had harian kini 120 (had keselamatan sahaja); had 3 setiap 10 minit bagi setiap pemanggil kini tidak boleh dilepasi dengan permintaan serentak.
+- Tiada perubahan pada logik panggilan, Launcher, Bridge, Controller atau Uploader. PC klinik tidak perlu dikemas kini; hanya Worker perlu dideploy.
+- Nama pakej: RxOTG-Full-Setup-v2.0-b10-20261214.zip.
+
+RxOTG 2.0 - 26 November 2026 (calon, belum dirollout)
 
 Dibina daripada v13 R5. Nama baharu kerana tetingkap Setup direka semula.
 

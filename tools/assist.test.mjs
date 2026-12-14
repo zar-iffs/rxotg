@@ -5,22 +5,32 @@ import { D1 } from './d1.mjs';
 const W = await import('./worker-v2.mjs');
 const KEY = 'k'.repeat(12) + 'TestKey-0123';
 const BASE = 'https://portal.example.dev';
-const env = () => ({ DB: new D1(), UPDATE_KEY: KEY });
+// A live queue (SEC-003): counter 1 is calling 2060, so 2061-2360 are waiting tickets within reach.
+const liveStatus = (db, over = {}, at = Date.now()) => {
+  db.db.exec('CREATE TABLE IF NOT EXISTS rxotg_status (id INTEGER PRIMARY KEY, status_json TEXT NOT NULL, received_at TEXT NOT NULL)');
+  const iso = new Date(at).toISOString();
+  const st = { observedAt: iso, lastUpdated: iso, counterMapping: 'physical', queueSession: 'q1', counters: [{ id: '1', open: true, current: '2060', lastCalled: null, lastCalledAt: null }], calls: [{ ticket: '2060', counterId: '1', calledAt: iso, timeKind: 'called' }], servedTickets: ['2001', '2002'], historyComplete: true, waitingTickets: [], ...over };
+  db.db.prepare('INSERT OR REPLACE INTO rxotg_status (id,status_json,received_at) VALUES (1,?,?)').run(JSON.stringify(st), iso);
+};
+let tk = 0;
+const env = (live = true) => { tk = 0; const DB = new D1(); if (live) liveStatus(DB); return { DB, UPDATE_KEY: KEY }; };
 const call = async (e, path, opt = {}) => { const r = await W.default.fetch(new Request(BASE + path, opt), e, {}); const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch {} return { status: r.status, body: b, text: t, headers: r.headers }; };
-const good = (over = {}) => ({ type: 'med_check', ticket: '2064', name: 'Aini', phone: '012-345 6789', note: 'Nak semak ubat', consent: true, website: '', ...over });
+const good = (over = {}) => ({ type: 'med_check', ticket: String(2061 + (tk++ % 280)), name: 'Aini', phone: '012-345 6789', note: 'Nak semak ubat', consent: true, website: '', ...over });
 const submit = (e, body, ip = '1.1.1.1') => call(e, '/api/request', { method: 'POST', headers: { 'cf-connecting-ip': ip, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 const staff = (e, path, opt = {}) => call(e, path, { ...opt, headers: { authorization: 'Bearer ' + KEY, ...(opt.headers || {}) } });
 const rows = e => { try { return e.DB.db.prepare('SELECT * FROM rxotg_requests').all(); } catch { return []; } };
 
 // ---- step 1: storage and validation ----
 test('valid request is stored and a reference code is returned', async () => {
-  const e = env(); const r = await submit(e, good());
+  const e = env(); const r = await submit(e, good({ ticket: '2064' }));
   assert.equal(r.status, 200); assert.equal(r.body.ok, true); assert.match(r.body.ref, /^\d{6}-01$/); assert.equal(r.body.ref.slice(0, 6), new Date(Date.now() + 8 * 3600000).toISOString().slice(2, 10).replace(/-/g, ''));
   const [row] = rows(e); assert.equal(row.type, 'med_check'); assert.equal(row.ticket, '2064'); assert.equal(row.phone, null); assert.ok(!JSON.stringify(row).includes('0123456789')); assert.equal(row.status, 'baru'); assert.equal(row.ref, r.body.ref);
 });
-test('only type and consent are required', async () => {
-  const e = env(); const r = await submit(e, { type: 'enquiry', consent: true });
-  assert.equal(r.status, 200); const [row] = rows(e); assert.equal(row.ticket, null); assert.equal(row.name, null); assert.equal(row.phone, null);
+test('only type, consent and ticket are required (SEC-003: a ticket is now required)', async () => {
+  const e = env(); const no = await submit(e, { type: 'enquiry', consent: true }, 'n1'); assert.equal(no.status, 400); assert.equal(no.body.field, 'ticket');
+  assert.equal((await submit(e, { type: 'enquiry', consent: true, ticket: '' }, 'n2')).body.field, 'ticket'); assert.equal(rows(e).length, 0);
+  const r = await submit(e, { type: 'enquiry', consent: true, ticket: '2070' });
+  assert.equal(r.status, 200); const [row] = rows(e); assert.equal(row.ticket, '2070'); assert.equal(row.name, null); assert.equal(row.phone, null);
 });
 test('consent is required', async () => {
   const e = env(); for (const c of [false, undefined, 'true', 1]) { const r = await submit(e, good({ consent: c })); assert.equal(r.status, 400); assert.equal(r.body.field, 'consent'); }
@@ -77,8 +87,8 @@ test('rate window expires after 10 minutes', async () => {
   const e = env(); for (let i = 0; i < 3; i++) await submit(e, good(), '9.9.9.9');
   e.DB.db.exec('UPDATE rxotg_request_rate SET at = at - 700000'); assert.equal((await submit(e, good(), '9.9.9.9')).status, 200);
 });
-test('clinic daily cap of 40 requests', async () => {
-  const e = env(); for (let i = 0; i < 40; i++) assert.equal((await submit(e, good(), 'ip' + i)).status, 200);
+test('clinic daily safety ceiling of 120 requests', async () => {
+  const e = env(); for (let i = 0; i < 120; i++) assert.equal((await submit(e, good(), 'ip' + i)).status, 200);
   const r = await submit(e, good(), 'ip-new'); assert.equal(r.status, 429); assert.match(r.body.error, /kaunter/i);
 });
 test('no IP address is stored anywhere; the rate table holds only a hash and a time', async () => {
@@ -256,18 +266,18 @@ const withTok = (e, tok, path, opt = {}) => call(e, path, { ...opt, headers: { a
 test('PIN: only the Editor key can set it; weak or malformed PINs are refused; it is stored hashed', async () => {
   const e = env();
   assert.equal((await call(e, '/api/staff-pin')).status, 401);
-  assert.equal((await pinPut(e, '4821', 'salah-salah-salah')).status, 401);
-  for (const bad of ['0000', '1234', '123456', '4321', '111111', '12', '1234567', 'abcd', 4821, '48 21', '']) assert.equal((await pinPut(e, bad)).status, 400, String(bad));
+  assert.equal((await pinPut(e, '482193', 'salah-salah-salah')).status, 401);
+  for (const bad of ['4821', '48219', '000000', '123456', '654321', '345678', '111111', '12', '1234567', 'abcdef', 482193, '48 21 93', '']) assert.equal((await pinPut(e, bad)).status, 400, String(bad));
   assert.equal((await staff(e, '/api/staff-pin')).body.set, false);
-  assert.equal((await pinPut(e, '4821')).status, 200); assert.equal((await staff(e, '/api/staff-pin')).body.set, true);
-  const row = e.DB.db.prepare('SELECT * FROM rxotg_staff_pin').get(); assert.ok(row.hash.length === 64 && row.salt.length === 32 && !JSON.stringify(row).includes('4821'));
-  const salt1 = row.salt; await pinPut(e, '4821'); assert.notEqual(e.DB.db.prepare('SELECT salt FROM rxotg_staff_pin').get().salt, salt1);
+  assert.equal((await pinPut(e, '482193')).status, 200); assert.equal((await staff(e, '/api/staff-pin')).body.set, true);
+  const row = e.DB.db.prepare('SELECT * FROM rxotg_staff_pin').get(); assert.ok(row.hash.length === 64 && row.salt.length === 32 && !JSON.stringify(row).includes('482193'));
+  const salt1 = row.salt; await pinPut(e, '482193'); assert.notEqual(e.DB.db.prepare('SELECT salt FROM rxotg_staff_pin').get().salt, salt1);
 });
 test('PIN login gives a 12-hour token that opens /tasks only; Editor key still works', async () => {
-  const e = env(); assert.equal((await login(e, '4821')).status, 401);   // no PIN yet
-  await pinPut(e, '4821'); await submit(e, good(), 'p1');
-  assert.equal((await login(e, '1111')).status, 401); assert.equal((await login(e, 4821)).status, 401);
-  const l = await login(e, '4821'); assert.equal(l.status, 200); assert.match(l.body.token, /^st1\.\d+\.[0-9a-z]+\.[0-9a-f]{64}$/);
+  const e = env(); assert.equal((await login(e, '482193')).status, 401);   // no PIN yet
+  await pinPut(e, '482193'); await submit(e, good(), 'p1');
+  assert.equal((await login(e, '111193')).status, 401); assert.equal((await login(e, 482193)).status, 400);
+  const l = await login(e, '482193'); assert.equal(l.status, 200); assert.match(l.body.token, /^st1\.\d+\.[0-9a-z]+\.[0-9a-f]{64}$/);
   assert.ok(Math.abs(l.body.expiresAt - (Date.now() + 12 * 3600000)) < 60000);
   const list = await withTok(e, l.body.token, '/api/tasks'); assert.equal(list.status, 200); assert.equal(list.body.requests.length, 1);
   const up = await withTok(e, l.body.token, '/api/tasks/update', { method: 'POST', body: JSON.stringify({ id: list.body.requests[0].id, status: 'diurus', handledBy: 'Aini' }) }); assert.equal(up.status, 200);
@@ -276,24 +286,79 @@ test('PIN login gives a 12-hour token that opens /tasks only; Editor key still w
   const t = l.body.token.split('.'); for (const bad of ['st1.' + t[1] + '.' + t[2] + '.' + '0'.repeat(64), 'st1.' + (+t[1] + 1000) + '.' + t[2] + '.' + t[3], 'st1.' + t[1] + '.zzzz.' + t[3], 'st1.1.' + t[2] + '.' + t[3], 'st1.']) assert.equal((await withTok(e, bad, '/api/tasks')).status, 401, bad);
 });
 test('PIN: changing or removing it logs every remembered device out', async () => {
-  const e = env(); await pinPut(e, '4821'); const old = (await login(e, '4821')).body.token;
-  await pinPut(e, '7305'); assert.equal((await withTok(e, old, '/api/tasks')).status, 401);
-  assert.equal((await login(e, '4821')).status, 401); const nw = (await login(e, '7305')).body.token; assert.equal((await withTok(e, nw, '/api/tasks')).status, 200);
-  assert.equal((await pinPut(e, null)).status, 200); assert.equal((await withTok(e, nw, '/api/tasks')).status, 401); assert.equal((await login(e, '7305')).status, 401); assert.equal((await staff(e, '/api/staff-pin')).body.set, false);
+  const e = env(); await pinPut(e, '482193'); const old = (await login(e, '482193')).body.token;
+  await pinPut(e, '730518'); assert.equal((await withTok(e, old, '/api/tasks')).status, 401);
+  assert.equal((await login(e, '482193')).status, 401); const nw = (await login(e, '730518')).body.token; assert.equal((await withTok(e, nw, '/api/tasks')).status, 200);
+  assert.equal((await pinPut(e, null)).status, 200); assert.equal((await withTok(e, nw, '/api/tasks')).status, 401); assert.equal((await login(e, '730518')).status, 401); assert.equal((await staff(e, '/api/staff-pin')).body.set, false);
 });
 test('PIN: five wrong tries lock that caller out for 15 minutes, other callers can still sign in, a token is not valid after UPDATE_KEY changes', async () => {
-  const e = env(); await pinPut(e, '4821');
-  for (let i = 0; i < 5; i++) assert.equal((await login(e, '0001', '3.3.3.3')).status, 401);
-  assert.equal((await login(e, '4821', '3.3.3.3')).status, 429);            // even the right PIN is refused while locked
-  assert.equal((await login(e, '4821', '4.4.4.4')).status, 200);            // somebody else is not locked out
-  e.DB.db.exec('UPDATE rxotg_staff_fail SET at=at-1000000'); assert.equal((await login(e, '4821', '3.3.3.3')).status, 200);   // lock expires
-  const tok = (await login(e, '4821', '5.5.5.5')).body.token; const e2 = { ...e, UPDATE_KEY: 'x'.repeat(12) + 'OtherKey-999' };
+  const e = env(); await pinPut(e, '482193');
+  for (let i = 0; i < 5; i++) assert.equal((await login(e, '000193', '3.3.3.3')).status, 401);
+  assert.equal((await login(e, '482193', '3.3.3.3')).status, 429);            // even the right PIN is refused while locked
+  assert.equal((await login(e, '482193', '4.4.4.4')).status, 200);            // somebody else is not locked out
+  e.DB.db.exec('UPDATE rxotg_staff_fail SET at=at-1000000'); assert.equal((await login(e, '482193', '3.3.3.3')).status, 200);   // lock expires
+  const tok = (await login(e, '482193', '5.5.5.5')).body.token; const e2 = { ...e, UPDATE_KEY: 'x'.repeat(12) + 'OtherKey-999' };
   assert.equal((await withTok(e2, tok, '/api/tasks')).status, 401);
 });
-test('PIN: many callers together are capped (30 wrong tries in 15 minutes), the Editor key is the fallback', async () => {
-  const e = env(); await pinPut(e, '4821');
-  for (let i = 0; i < 30; i++) await login(e, '0001', '9.9.' + Math.floor(i / 4) + '.' + (i % 4));
-  assert.equal((await login(e, '4821', '8.8.8.8')).status, 429); assert.equal((await staff(e, '/api/tasks')).status, 200);
+test('PIN (SEC-001): 20 wrong tries from any number of callers lock the PIN until a new one is set; tokens already issued keep working', async () => {
+  const e = env(); await pinPut(e, '482193'); const tok = (await login(e, '482193', '7.7.7.7')).body.token;
+  for (let i = 0; i < 20; i++) assert.equal((await login(e, '000193', '9.9.' + Math.floor(i / 4) + '.' + (i % 4))).status, 401, 'try ' + i);
+  const l = await login(e, '482193', '8.8.8.8'); assert.equal(l.status, 423); assert.match(l.body.error, /dikunci/);   // even the right PIN
+  assert.deepEqual([(await staff(e, '/api/staff-pin')).body.set, (await staff(e, '/api/staff-pin')).body.locked], [true, true]);
+  assert.equal((await withTok(e, tok, '/api/tasks')).status, 200); assert.equal((await staff(e, '/api/tasks')).status, 200);   // Editor key is the fallback
+  await pinPut(e, '590274'); assert.equal((await staff(e, '/api/staff-pin')).body.locked, false); assert.equal((await login(e, '590274', '8.8.8.8')).status, 200);
+});
+test('PIN (SEC-001): a good login clears the wrong-try count; the lock is per PIN, so a guess storm cannot exceed 20 checks', async () => {
+  const e = env(); await pinPut(e, '482193');
+  for (let i = 0; i < 19; i++) await login(e, '000193', 'a' + i);
+  assert.equal((await login(e, '482193', 'good')).status, 200); assert.equal(e.DB.db.prepare('SELECT fails FROM rxotg_staff_pin').get().fails, 0);
+  const many = await Promise.all(Array.from({ length: 40 }, (_, i) => login(e, '000193', 'p' + i)));
+  assert.equal(many.filter(r => r.status === 401).length, 20); assert.equal(many.filter(r => r.status === 423).length, 20);
+});
+test('PIN (SEC-001): parallel guesses from one caller cannot slip past the 5-try limit', async () => {
+  const e = env(); await pinPut(e, '482193');
+  const many = await Promise.all(Array.from({ length: 12 }, () => login(e, '000193', '6.6.6.6')));
+  assert.equal(many.filter(r => r.status === 401).length, 5); assert.equal(many.filter(r => r.status === 429).length, 7);
+  assert.equal(e.DB.db.prepare('SELECT fails FROM rxotg_staff_pin').get().fails, 5);
+});
+test('PIN (SEC-001): only 6 digits are accepted at login; a PIN set before 6 digits were required is refused until replaced', async () => {
+  const e = env(); await pinPut(e, '482193');
+  for (const bad of ['4821', '48219', '1234567', 482193]) { const r = await login(e, bad, 'f' + bad); assert.equal(r.status, 400, String(bad)); }
+  assert.equal(e.DB.db.prepare('SELECT fails FROM rxotg_staff_pin').get().fails, 0);   // malformed input is not a guess
+  const old = env(); old.DB.db.exec('CREATE TABLE rxotg_staff_pin (id INTEGER PRIMARY KEY CHECK(id=1),salt TEXT NOT NULL,hash TEXT NOT NULL,version TEXT NOT NULL)');
+  old.DB.db.exec("INSERT INTO rxotg_staff_pin (id,salt,hash,version) VALUES (1,'" + 'a'.repeat(32) + "','" + 'b'.repeat(64) + "','v0')");
+  const g = (await staff(old, '/api/staff-pin')).body; assert.deepEqual([g.set, g.legacy, g.locked], [false, true, false]);
+  const r = await login(old, '482193', 'x'); assert.equal(r.status, 403); assert.match(r.body.error, /6 digit/);
+  assert.equal((await pinPut(old, '482193')).status, 200); assert.equal((await login(old, '482193', 'x')).status, 200);
+});
+
+// ---- SEC-003: requests must belong to today's live queue ----
+test('SEC-003: no live queue (never uploaded, or stale) means no request is taken', async () => {
+  const e = env(false); const r = await submit(e, good({ ticket: '2064' })); assert.equal(r.status, 503); assert.match(r.body.error, /kaunter/); assert.equal(rows(e).length, 0);
+  liveStatus(e.DB, {}, Date.now() - 5 * 60000); assert.equal((await submit(e, good({ ticket: '2064' }), 'b')).status, 503);
+  liveStatus(e.DB); assert.equal((await submit(e, good({ ticket: '2064' }), 'c')).status, 200);
+});
+test('SEC-003: called, served, skipped and nearby waiting tickets are taken; tickets far ahead are refused', async () => {
+  const e = env(); let ip = 0; const ok = t => submit(e, good({ ticket: t }), 's' + ip++);
+  for (const t of ['2060', '2001', '2030', '2061', '2360']) assert.equal((await ok(t)).status, 200, t);
+  for (const t of ['2361', '2999']) { const r = await ok(t); assert.equal(r.status, 400, t); assert.equal(r.body.field, 'ticket'); assert.match(r.body.error, /giliran hari ini/); }
+  assert.equal((await ok('1150')).status, 200); assert.equal((await ok('1301')).status, 400);   // a series not called yet today: its first 300 numbers
+});
+test('SEC-003: one open request per ticket; a new one is allowed once it is done, and on another day', async () => {
+  const e = env(); assert.equal((await submit(e, good({ ticket: '2070' }), 'o1')).status, 200);
+  const d = await submit(e, good({ ticket: '2070', type: 'enquiry' }), 'o2'); assert.equal(d.status, 409); assert.equal(d.body.field, 'ticket'); assert.equal(rows(e).length, 1);
+  const id = rows(e)[0].id; await staff(e, '/api/tasks/update', { method: 'POST', body: JSON.stringify({ id, status: 'diurus' }) });
+  assert.equal((await submit(e, good({ ticket: '2070' }), 'o3')).status, 409);
+  await staff(e, '/api/tasks/update', { method: 'POST', body: JSON.stringify({ id, status: 'selesai' }) });
+  assert.equal((await submit(e, good({ ticket: '2070' }), 'o4')).status, 200);
+  e.DB.db.prepare('UPDATE rxotg_requests SET created_at=?1').run(new Date(Date.now() - 30 * 3600000).toISOString());   // yesterday's open request
+  assert.equal((await submit(e, good({ ticket: '2070' }), 'o5')).status, 200);
+});
+test('SEC-003: parallel requests from one caller cannot slip past the 3-in-10-minutes limit', async () => {
+  const e = env(); assert.equal((await submit(e, good(), 'warm-up')).status, 200);   // tables exist, as on a running portal
+  const many = await Promise.all(Array.from({ length: 8 }, () => submit(e, good(), '5.5.5.5')));
+  assert.equal(many.filter(r => r.status === 200).length, 3); assert.equal(many.filter(r => r.status === 429).length, 5); assert.equal(rows(e).length, 4);
+  e.DB.db.exec('UPDATE rxotg_request_rate SET at = at - 700000'); assert.equal((await submit(e, good(), '5.5.5.5')).status, 200);   // refused tries do not extend the wait
 });
 
 // ---- reference codes, staff remark ----

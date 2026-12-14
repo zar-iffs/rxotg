@@ -5,6 +5,7 @@ const B = 'http://127.0.0.1:8787'; let ipn = 10; const res = [];
 const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : 'FAIL ') + n + (d ? ' - ' + d : '')); };
 const seed = async (body) => (await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.0.0.' + (ipn++) }, body: JSON.stringify({ consent: true, ...body }) })).json();
 (async () => {
+  await fetch('http://127.0.0.1:8799/live?on=1&reset=1');   // live queue + empty request list (SEC-003)
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1000, height: 800 } });
   await ctx.addInitScript(() => { window.__beeps = 0; window.AudioContext = class { constructor() { this.currentTime = 0; this.destination = {}; } resume() {} createOscillator() { return { frequency: {}, connect() {}, start() { window.__beeps++; }, stop() {} }; } createGain() { return { gain: {}, connect() {} }; } }; });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
@@ -19,7 +20,7 @@ const seed = async (body) => (await fetch(B + '/api/request', { method: 'POST', 
   check('asks for the key first, nothing visible before', await pg.isVisible('#lock') && !(await pg.isVisible('#app')));
   await pg.fill('#key', 'salah-salah-salah-salah-0000'); await pg.click('#lock-form button'); await pg.waitForTimeout(1500);
   check('wrong key is refused with a message', await pg.isVisible('#lock-err') && !(await pg.isVisible('#app')), await pg.textContent('#lock-err'));
-  const before = await seed({ type: 'enquiry', name: 'Lama' });   // already waiting when staff open the page
+  const before = await seed({ type: 'enquiry', ticket: '2040', name: 'Lama' });   // already waiting when staff open the page
   await pg.fill('#key', key); await pg.click('#lock-form button'); await pg.waitForTimeout(1500);
   check('right key opens the list', await pg.isVisible('#app') && !(await pg.isVisible('#lock')));
   check('requests already waiting are shown but do not beep', (await pg.locator('.card').count()) === 1 && (await pg.evaluate(() => window.__beeps)) === 0);
@@ -48,7 +49,7 @@ const seed = async (body) => (await fetch(B + '/api/request', { method: 'POST', 
   await pg.locator('#donebox summary').click(); await pg.locator('#done .card').getByRole('button', { name: 'Buka semula' }).click(); await pg.waitForTimeout(1200);
   check('Buka semula brings it back as new', /BAHARU/.test(await pg.locator('#list .card', { hasText: '2064' }).innerText()));
   await pg.reload(); await pg.waitForTimeout(1500);
-  await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.77.0.9' }, body: JSON.stringify({ consent: true, type: 'enquiry', name: 'Tanpa Tiket' }) }); await pg.reload(); await pg.waitForTimeout(1500);
+  await fetch('http://127.0.0.1:8799/legacy-request?name=Tanpa%20Tiket'); await pg.reload(); await pg.waitForTimeout(1500);
   { const xs = await pg.evaluate(() => [...document.querySelectorAll('.card')].map(c => ({ none: !!c.querySelector('.tk .none'), x: Math.round(c.children[1].getBoundingClientRect().left) })));
     check('card text lines up whether or not there is a ticket', xs.some(v => v.none) && xs.some(v => !v.none) && new Set(xs.map(v => v.x)).size === 1, JSON.stringify(xs)); }
   check('reload keeps the session (key kept for the tab only)', await pg.isVisible('#app'));
