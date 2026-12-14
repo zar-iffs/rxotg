@@ -110,7 +110,7 @@ export function mockSnapshot(now=Date.now()) {
 export const RXOTG_WORKER_BUILD = '1.13';
 export const RXOTG_RELEASE = 'v2.0';
 // Build revision: raise on EVERY rebuilt package (b5, b6, ...). The footer, /health.label and RxOTG-Release.json all follow RXOTG_RELEASE + RXOTG_REVISION.
-export const RXOTG_REVISION = 'b9';
+export const RXOTG_REVISION = 'b10';
 export const RXOTG_LABEL = RXOTG_RELEASE + ' \u00b7 ' + RXOTG_REVISION;
 export const RXOTG_PROTOCOL = 2;
 export const RXOTG_MIN_CLIENT = 1;
@@ -207,7 +207,7 @@ export function makeWorker(assets, config) {
    const asset=assets[url.pathname==='/'?'/index.html':url.pathname];
    if(!asset)return new Response('Not found',{status:404});
    const bytes=Uint8Array.from(atob(asset.base64),c=>c.charCodeAt(0));
-   return new Response(request.method==='HEAD'?null:bytes,{headers:{'content-type':asset.type,'cache-control':url.pathname.startsWith('/assets/')?'public, max-age=86400':'no-cache','x-content-type-options':'nosniff','referrer-policy':'no-referrer'}});
+   return new Response(request.method==='HEAD'?null:bytes,{headers:{'content-type':asset.type,'cache-control':url.pathname.startsWith('/assets/')?'public, max-age=86400':'no-cache','x-content-type-options':'nosniff','referrer-policy':'no-referrer',...(asset.type.startsWith('text/html')?{'content-security-policy':"frame-ancestors 'none'",'x-frame-options':'DENY'}:{})}});
   }catch{return reply({ok:false,error:'RxOTG temporarily unavailable'},500);}
  }};
 }

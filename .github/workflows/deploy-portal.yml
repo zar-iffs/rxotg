@@ -44,6 +44,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Settings > Environments > portal-kk-sungkai: add git-zars as required reviewer, so every run waits for approval (docs/DEPLOY.md).
+    environment: portal-kk-sungkai
     steps:
       - name: Check repository secrets
         env:
@@ -60,14 +62,14 @@ jobs:
 
       # Deploy tooling always comes from this workflow's commit, so rollback to an older commit still works.
       - name: Check out deploy tooling
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           path: tooling
           persist-credentials: false
           sparse-checkout: tools/deploy
 
       - name: Check out the build to deploy
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.sha }}
           path: target

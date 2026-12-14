@@ -45,7 +45,7 @@ function build(OPTIONS) {
   const consent = el('input', { type: 'checkbox', id: 'assist-consent' });
   const submit = el('button', { class: 'primary-button', type: 'submit', text: 'Hantar permintaan' });
   form.append(err, typeSet, devSet,
-    el('label', { class: 'f', for: 'assist-ticket' }, 'Nombor tiket ', el('small', { text: '(jika ada)' })), ticket,
+    el('label', { class: 'f', for: 'assist-ticket' }, 'Nombor tiket'), ticket,
     el('label', { class: 'f', for: 'assist-name' }, 'Nama ', el('small', { text: '(pilihan)' })), name,
     el('label', { class: 'f', for: 'assist-note' }, 'Nota ringkas ', el('small', { text: '(pilihan, maksimum 200 aksara)' })), note,
     el('div', { class: 'assist-hp' }, hp),
@@ -68,7 +68,7 @@ function build(OPTIONS) {
     const t = form.querySelector('input[name=type]:checked'); const dk = form.querySelector('input[name=sub]:checked');
     if (!t) return fail('Pilih jenis bantuan.', typeSet);
     if (!devSet.hidden && !dk) return fail('Sila pilih salah satu.', devSet);
-    const tk = ticket.value.trim(); if (tk && !/^\d{4,6}$/.test(tk)) return fail('Nombor tiket mesti 4 hingga 6 digit.', ticket);
+    const tk = ticket.value.trim(); if (!tk) return fail('Masukkan nombor tiket anda.', ticket); if (!/^\d{4,6}$/.test(tk)) return fail('Nombor tiket mesti 4 hingga 6 digit.', ticket);
     if (!consent.checked) return fail('Sila tanda persetujuan untuk meneruskan.', consent);
     submit.disabled = true; submit.textContent = 'Menghantar…';
     try {

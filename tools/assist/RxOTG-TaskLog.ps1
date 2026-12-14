@@ -24,7 +24,7 @@ function Write-Err([string]$m) {
     try { [void](New-Item -ItemType Directory -Path $logDir -Force); Add-Content -LiteralPath $errFile -Value ((Get-Date).ToString('yyyy-MM-dd HH:mm:ss') + '  ' + $m) -Encoding UTF8 } catch {}
 }
 function To-Myt([string]$iso) { if (-not $iso) { return $null }; return ([DateTimeOffset]::Parse($iso, [Globalization.CultureInfo]::InvariantCulture)).ToOffset($myt) }
-function Csv([object]$v) { $s = [string]$v; if ($s -match '^[=+\-@]') { $s = "'" + $s }; return '"' + $s.Replace('"', '""') + '"' }   # quote, and stop Excel formulas
+function Csv([object]$v) { $s = [string]$v; if ($s -match '^\s*[=+\-@]' -or $s -match '^[\t\r\n]') { $s = "'" + $s }; return '"' + $s.Replace('"', '""') + '"' }   # quote, and stop Excel formulas
 function Read-Week([string]$path) {
     $map = [ordered]@{}
     if (Test-Path -LiteralPath $path) {

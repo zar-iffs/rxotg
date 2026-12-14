@@ -3,10 +3,11 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const key = fs.readFileSync(process.argv[2], 'utf8').trim(); const B = 'http://127.0.0.1:8787'; const res = [];
 const check = (n, ok, d = '') => { res.push(!!ok); console.log((ok ? 'PASS ' : 'FAIL ') + n + (d ? ' - ' + d : '')); };
 (async () => {
+  await fetch('http://127.0.0.1:8799/live?on=1&reset=1');   // live queue + empty request list (SEC-003)
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1000, height: 800 } });
   await ctx.addInitScript(() => { window.__beeps = 0; window.AudioContext = class { constructor() { this.currentTime = 0; this.destination = {}; } resume() {} createOscillator() { return { frequency: {}, connect() {}, start() { window.__beeps++; }, stop() {} }; } createGain() { return { gain: {}, connect() {} }; } }; });
   const pg = await ctx.newPage(); await pg.clock.install();
-  const r = await (await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.9.9.' + (Date.now() % 200) }, body: JSON.stringify({ type: 'enquiry', consent: true }) })).json();
+  const r = await (await fetch(B + '/api/request', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.9.9.' + (Date.now() % 200) }, body: JSON.stringify({ type: 'enquiry', ticket: '2080', consent: true }) })).json();
   await pg.goto(B + '/tasks'); await pg.fill('#key', key); await pg.click('#lock-form button'); await pg.waitForTimeout(800);
   const run = async ms => { for (let i = 0; i < ms / 5000; i++) { await pg.clock.runFor(5000); await pg.waitForTimeout(120); } };
   const n = () => pg.evaluate(() => window.__beeps);

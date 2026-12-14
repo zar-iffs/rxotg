@@ -6,9 +6,10 @@ Remove-Item -LiteralPath $Work -Recurse -Force -ErrorAction SilentlyContinue; [v
 '{"uploadUrl":"' + $B + '/","secret":"' + $Key + '","updateIntervalSeconds":3}' | Set-Content -LiteralPath (Join-Path $Work 'RxOTG-Uploader.config.json') -Encoding UTF8
 $opts = (Invoke-RestMethod "$B/api/link-editor" -Headers @{ Authorization = "Bearer $Key" }).content.assistance.options
 $vas = $opts | Where-Object id -eq 'vas'
+Invoke-RestMethod 'http://127.0.0.1:8799/live?on=1&reset=1' | Out-Null   # live queue: requests need a ticket in it (SEC-003)
 $seed = { param($body, $ip) Invoke-RestMethod "$B/api/request" -Method Post -ContentType 'application/json' -Headers @{ 'cf-connecting-ip' = $ip } -Body ($body | ConvertTo-Json -Compress) }
 $a = & $seed @{ consent = $true; type = 'vas'; sub = $vas.subs[0].id; ticket = '2064'; name = 'Siti Rahsia'; phone = '0123456789'; note = 'nota pesakit rahsia' } '10.3.0.1'
-$r2 = & $seed @{ consent = $true; type = 'med_enquiry'; name = 'Ali Rahsia'; note = '=HYPERLINK("x")' } '10.3.0.2'
+$r2 = & $seed @{ consent = $true; type = 'med_enquiry'; ticket = '2066'; name = 'Ali Rahsia'; note = '=HYPERLINK("x")' } '10.3.0.2'
 $list = (Invoke-RestMethod "$B/api/tasks" -Headers @{ Authorization = "Bearer $Key" }).requests
 $idA = ($list | Where-Object ref -eq $a.ref).id
 Invoke-RestMethod "$B/api/tasks/update" -Method Post -ContentType 'application/json' -Headers @{ Authorization = "Bearer $Key" } -Body (@{ id = $idA; status = 'diurus'; handledBy = 'Aini' } | ConvertTo-Json) | Out-Null
